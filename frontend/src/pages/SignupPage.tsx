@@ -1,6 +1,8 @@
-import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { Car, Eye, EyeOff, ArrowRight, ChevronLeft } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { useNavigate, useSearchParams, Link } from 'react-router-dom';
+import { useAccount } from '@/context/AccountContext';
+import { toast } from 'sonner';
+import { Car, Eye, EyeOff, ArrowRight, ChevronLeft, Loader2 } from 'lucide-react';
 
 type Mode = 'signup' | 'login';
 
@@ -17,9 +19,43 @@ function GoogleIcon() {
 
 export default function SignupPage() {
   const navigate = useNavigate();
-  const [mode, setMode] = useState<Mode>('signup');
+  const [searchParams] = useSearchParams();
+  const { signIn } = useAccount();
+
+  const [mode, setMode] = useState<Mode>(
+    searchParams.get('mode') === 'login' ? 'login' : 'signup',
+  );
   const [showPass, setShowPass] = useState(false);
   const [form, setForm] = useState({ shop: '', email: '', password: '' });
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
+
+  // Handle Google OAuth callback — ?google_email=...&google_name=...
+  useEffect(() => {
+    const googleEmail = searchParams.get('google_email');
+    const googleName  = searchParams.get('google_name');
+    const authError   = searchParams.get('auth_error');
+
+    if (authError) {
+      const msgs: Record<string, string> = {
+        google_not_configured: 'Google OAuth ยังไม่พร้อม — กรุณาใช้อีเมล',
+        cancelled: 'ยกเลิกการเข้าสู่ระบบด้วย Google',
+      };
+      toast.error(msgs[authError] ?? 'เข้าสู่ระบบด้วย Google ไม่สำเร็จ');
+    }
+
+    if (googleEmail) {
+      signIn(googleEmail, googleName ?? undefined);
+      navigate('/select', { replace: true });
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  function handleGoogleLogin() {
+    setGoogleLoading(true);
+    const apiBase = import.meta.env.VITE_API_URL ?? '/api';
+    window.location.href = `${apiBase}/auth/google`;
+  }
 
   const isLogin = mode === 'login';
 
@@ -29,7 +65,9 @@ export default function SignupPage() {
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    // Placeholder — wire to backend auth when Phase 1 is ready
+    if (!form.email) return;
+    if (!isLogin && !termsAccepted) return;
+    signIn(form.email, isLogin ? undefined : form.shop || undefined);
     navigate('/select');
   }
 
@@ -115,9 +153,11 @@ export default function SignupPage() {
           {/* Google button — primary */}
           <button
             type="button"
-            className="w-full h-12 bg-white hover:bg-white/90 text-[#1A1917] font-semibold text-sm rounded-xl transition-colors flex items-center justify-center gap-3 shadow-sm mb-5"
+            onClick={handleGoogleLogin}
+            disabled={googleLoading}
+            className="w-full h-12 bg-white hover:bg-white/90 text-[#1A1917] font-semibold text-sm rounded-xl transition-colors flex items-center justify-center gap-3 shadow-sm mb-5 disabled:opacity-60 disabled:cursor-not-allowed"
           >
-            <GoogleIcon />
+            {googleLoading ? <Loader2 className="h-5 w-5 animate-spin text-[#4A4845]" /> : <GoogleIcon />}
             {isLogin ? 'เข้าสู่ระบบด้วย Google' : 'สมัครด้วย Google'}
           </button>
 
@@ -182,9 +222,46 @@ export default function SignupPage() {
               </div>
             </div>
 
+            {/* Terms checkbox (signup only) */}
+            {!isLogin && (
+              <label className="flex items-start gap-2.5 cursor-pointer mt-2">
+                <div className="relative shrink-0 mt-0.5">
+                  <input
+                    type="checkbox"
+                    checked={termsAccepted}
+                    onChange={(e) => setTermsAccepted(e.target.checked)}
+                    className="sr-only"
+                  />
+                  <div className={`w-4 h-4 rounded border-2 flex items-center justify-center transition-all ${
+                    termsAccepted
+                      ? 'bg-[#E8C547] border-[#E8C547]'
+                      : 'border-white/20 bg-white/[0.05]'
+                  }`}>
+                    {termsAccepted && (
+                      <svg className="w-2.5 h-2.5 text-[#1A1814]" fill="none" viewBox="0 0 10 8">
+                        <path d="M1 4l3 3 5-6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                      </svg>
+                    )}
+                  </div>
+                </div>
+                <span className="text-[12px] text-white/45 leading-relaxed select-none">
+                  ฉันได้อ่านและยอมรับ{' '}
+                  <Link to="/terms" target="_blank" className="text-[#E8C547]/80 hover:text-[#E8C547] underline underline-offset-2 transition-colors">
+                    ข้อตกลงการใช้งาน
+                  </Link>
+                  {' '}และ{' '}
+                  <Link to="/privacy" target="_blank" className="text-[#E8C547]/80 hover:text-[#E8C547] underline underline-offset-2 transition-colors">
+                    นโยบายความเป็นส่วนตัว
+                  </Link>
+                  {' '}(PDPA)
+                </span>
+              </label>
+            )}
+
             <button
               type="submit"
-              className="w-full h-12 bg-[#E8C547] hover:bg-[#EDD050] text-[#1A1814] font-bold text-sm rounded-xl transition-colors flex items-center justify-center gap-2 mt-4"
+              disabled={!isLogin && !termsAccepted}
+              className="w-full h-12 bg-[#E8C547] hover:bg-[#EDD050] text-[#1A1814] font-bold text-sm rounded-xl transition-colors flex items-center justify-center gap-2 mt-4 disabled:opacity-40 disabled:cursor-not-allowed"
             >
               {isLogin ? 'เข้าสู่ระบบ' : 'สร้างบัญชีฟรี'}
               <ArrowRight className="h-4 w-4" />
@@ -202,15 +279,6 @@ export default function SignupPage() {
             </button>
           </p>
 
-          {/* Terms */}
-          {!isLogin && (
-            <p className="text-center text-[11px] text-white/18 mt-4 leading-relaxed">
-              การสมัครถือว่าคุณยอมรับ{' '}
-              <a href="#" className="underline hover:text-white/35 transition-colors">เงื่อนไขการใช้งาน</a>
-              {' '}และ{' '}
-              <a href="#" className="underline hover:text-white/35 transition-colors">นโยบายความเป็นส่วนตัว</a>
-            </p>
-          )}
         </div>
       </div>
     </div>

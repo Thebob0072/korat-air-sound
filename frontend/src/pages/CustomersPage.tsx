@@ -37,8 +37,8 @@ export default function CustomersPage() {
     <div className="space-y-5">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-[#1A1917] tracking-tight">ลูกค้า</h1>
-        <p className="text-sm text-[#878681] mt-0.5">ข้อมูลลูกค้าและประวัติการใช้บริการ</p>
+        <h1 className="text-[22px] font-black text-[#111110] tracking-tight">ลูกค้า</h1>
+        <p className="text-[13px] text-[#9E9C99] mt-0.5">ข้อมูลลูกค้าและประวัติการใช้บริการ</p>
       </div>
 
       {/* Toolbar: search + count + size */}
@@ -57,7 +57,7 @@ export default function CustomersPage() {
           </div>
           <button
             onClick={handleSearch}
-            className="h-11 px-5 bg-[#3B3A36] hover:opacity-90 text-white text-sm font-semibold rounded-xl transition-all shrink-0"
+            className="h-10 px-5 bg-[#3B3A36] hover:opacity-90 text-white text-sm font-semibold rounded-xl transition-colors shrink-0"
           >
             ค้นหา
           </button>

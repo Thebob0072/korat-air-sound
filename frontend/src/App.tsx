@@ -13,13 +13,28 @@ import ReceivablesPage from '@/pages/ReceivablesPage';
 import BusinessSelectPage from '@/pages/BusinessSelectPage';
 import LandingPage from '@/pages/LandingPage';
 import SignupPage from '@/pages/SignupPage';
+import PinPage from '@/pages/PinPage';
+import TermsPage from '@/pages/TermsPage';
+import PrivacyPage from '@/pages/PrivacyPage';
+import ExpensesPage from '@/pages/ExpensesPage';
 import { BusinessProvider, useBusiness } from '@/context/BusinessContext';
+import { AccountProvider } from '@/context/AccountContext';
+import { hasPin, hasPinSession } from '@/lib/pin';
 
 function BusinessGuard({ children }: { children: React.ReactNode }) {
   const { selected } = useBusiness();
   const location = useLocation();
   if (!selected) {
     return <Navigate to="/landing" state={{ from: location.pathname }} replace />;
+  }
+  // Enforce PIN per session when PIN is configured
+  if (hasPin(selected.id) && !hasPinSession(selected.id)) {
+    return (
+      <Navigate
+        to={`/pin?to=${encodeURIComponent(location.pathname)}`}
+        replace
+      />
+    );
   }
   return <>{children}</>;
 }
@@ -30,8 +45,11 @@ function AppInner() {
       {/* Public pages — no sidebar */}
       <Route path="/landing" element={<LandingPage />} />
       <Route path="/signup" element={<SignupPage />} />
-      {/* Business selection — standalone page, no sidebar */}
+      <Route path="/terms" element={<TermsPage />} />
+      <Route path="/privacy" element={<PrivacyPage />} />
+      {/* Business selection + PIN — standalone pages, no sidebar */}
       <Route path="/select" element={<BusinessSelectPage />} />
+      <Route path="/pin" element={<PinPage />} />
 
       {/* All app routes — guarded, with sidebar */}
       <Route
@@ -53,6 +71,7 @@ function AppInner() {
                     <Route path="/customers/:id" element={<CustomerDetailPage />} />
                     <Route path="/receivables" element={<ReceivablesPage />} />
                     <Route path="/reports" element={<ReportsPage />} />
+                    <Route path="/expenses" element={<ExpensesPage />} />
                   </Routes>
                 </main>
               </div>
@@ -66,9 +85,11 @@ function AppInner() {
 
 export default function App() {
   return (
-    <BusinessProvider>
-      <AppInner />
-      <Toaster richColors position="top-right" />
-    </BusinessProvider>
+    <AccountProvider>
+      <BusinessProvider>
+        <AppInner />
+        <Toaster richColors position="top-right" />
+      </BusinessProvider>
+    </AccountProvider>
   );
 }

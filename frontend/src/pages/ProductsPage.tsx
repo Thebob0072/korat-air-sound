@@ -82,12 +82,12 @@ export default function ProductsPage() {
     <div className="space-y-4">
       <div className="flex items-start justify-between flex-wrap gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[#1A1917] tracking-tight">สินค้าและอะไหล่</h1>
-          <p className="text-sm text-[#878681] mt-0.5">จัดการสินค้า, ราคาทุน, และสต็อก</p>
+          <h1 className="text-[22px] font-black text-[#111110] tracking-tight">สินค้าและอะไหล่</h1>
+          <p className="text-[13px] text-[#9E9C99] mt-0.5">จัดการสินค้า, ราคาทุน, และสต็อก</p>
         </div>
         <button
           onClick={openCreate}
-          className="flex items-center gap-2 bg-[#3B3A36] hover:opacity-90 active:scale-[0.98] text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition-all"
+          className="flex items-center gap-2 bg-[#3B3A36] hover:opacity-90 active:scale-[0.98] text-white text-sm font-semibold px-5 h-10 rounded-xl transition-colors"
         >
           <Plus className="h-4 w-4" />
           เพิ่มสินค้า
@@ -105,7 +105,7 @@ export default function ProductsPage() {
               className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 shrink-0 ${
                 activeCategory === f.value
                   ? 'bg-[#3B3A36] text-white shadow-sm'
-                  : 'bg-white text-[#878681] hover:text-[#2D2D2D] hover:bg-[#F0EDE8]'
+                  : 'bg-white text-[#6B6865] hover:text-[#111110] hover:bg-[#F0EDE8]'
               }`}
             >
               {f.label}
@@ -128,7 +128,7 @@ export default function ProductsPage() {
           <Loader2 className="h-6 w-6 animate-spin text-[#878681]" />
         </div>
       ) : (
-        <div className="bg-white rounded-[20px] border border-[#E5E5E3] overflow-hidden shadow-[0_2px_12px_rgb(0,0,0,0.04)]">
+        <div className="bg-white rounded-2xl border border-[#E8E6E3] overflow-hidden">
           <div className="overflow-x-auto">
           <table className="w-full min-w-[680px] text-sm">
             <thead className="bg-[#FAF9F7]">

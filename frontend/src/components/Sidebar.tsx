@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   PieChart, LayoutDashboard, ShoppingBag, Users, Receipt,
-  Package, BarChart2, ChevronsUpDown, Check, Plus, Settings,
+  Package, BarChart2, TrendingDown, ChevronsUpDown, Check, Plus, Settings,
   Menu, X,
 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
@@ -18,6 +18,7 @@ const NAV_ITEMS = [
   { href: '/receivables', label: 'ลูกหนี้',  icon: Receipt },
   { href: '/products',    label: 'สินค้า',   icon: Package },
   { href: '/reports',     label: 'สรุปยอด',  icon: BarChart2 },
+  { href: '/expenses',    label: 'รายจ่าย',  icon: TrendingDown },
 ];
 
 const PALETTE = ['#C084FC', '#60A5FA', '#34D399', '#FBBF24', '#F87171', '#A78BFA', '#FB923C'];

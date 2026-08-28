@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query';
 import { Loader2, FileText, AlertCircle, RefreshCw, ChevronRight } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
+import { StatusChip } from '@/components/StatusChip';
 import { DatePicker } from '@/components/ui/date-picker';
 import { Pagination, PageSizeSelector } from '@/components/ui/pagination';
 import { usePagination } from '@/hooks/usePagination';
@@ -11,40 +11,17 @@ import { formatCurrency, formatDate } from '@/lib/utils';
 import { isSameDay } from 'date-fns';
 import type { OrderStatus } from '@/types';
 
-const STATUS_LABELS: Record<OrderStatus, string> = {
-  Draft: 'แบบร่าง',
-  Quoted: 'ใบเสนอราคา',
-  InProgress: 'กำลังซ่อม',
-  WaitingForParts: 'รออะไหล่',
-  Ready: 'รอส่งมอบ',
-  InvoicePending: 'วางบิล',
-  Paid: 'ชำระแล้ว',
-  Cancelled: 'ยกเลิก',
-};
-
 const STATUS_DOT_ROW: Record<OrderStatus, string> = {
-  Draft:           'bg-[#C0BEBA]',
-  Quoted:          'bg-yellow-400',
+  Draft:           'bg-[#B0ADA8]',
+  Quoted:          'bg-amber-400',
   InProgress:      'bg-sky-400',
-  WaitingForParts: 'bg-amber-400',
-  Ready:           'bg-emerald-400',
+  WaitingForParts: 'bg-orange-400',
+  Ready:           'bg-emerald-500',
   InvoicePending:  'bg-blue-400',
   Paid:            'bg-emerald-600',
-  Cancelled:       'bg-red-400',
+  Cancelled:       'bg-[#9CA3AF]',
 };
 
-type BadgeVariant = 'default' | 'secondary' | 'destructive' | 'outline' | 'success' | 'warning';
-
-const STATUS_BADGE: Record<OrderStatus, BadgeVariant> = {
-  Draft: 'secondary',
-  Quoted: 'warning',
-  InProgress: 'default',
-  WaitingForParts: 'warning',
-  Ready: 'success',
-  InvoicePending: 'warning',
-  Paid: 'success',
-  Cancelled: 'destructive',
-};
 
 const NEXT_STATUS: Partial<Record<OrderStatus, OrderStatus>> = {
   Draft:           'InProgress',
@@ -68,9 +45,9 @@ const FILTERS: { value: string; label: string; dot?: string }[] = [
   { value: 'Ready',          label: 'รอส่งมอบ',     dot: 'bg-emerald-400' },
   { value: 'InvoicePending', label: 'วางบิล',       dot: 'bg-blue-400' },
   { value: 'Paid',           label: 'ชำระแล้ว',     dot: 'bg-emerald-600' },
-  { value: 'Quoted',         label: 'ใบเสนอราคา',   dot: 'bg-yellow-400' },
+  { value: 'Quoted',         label: 'ใบเสนอราคา',   dot: 'bg-amber-400' },
   { value: 'Draft',          label: 'แบบร่าง' },
-  { value: 'Cancelled',      label: 'ยกเลิก',       dot: 'bg-red-400' },
+  { value: 'Cancelled',      label: 'ยกเลิก',       dot: 'bg-[#9CA3AF]' },
 ];
 
 export default function OrdersPage() {
@@ -107,8 +84,8 @@ export default function OrdersPage() {
     <div className="space-y-5">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-[#1A1917] tracking-tight">ออเดอร์</h1>
-        <p className="text-sm text-[#878681] mt-0.5">ประวัติงานและสถานะออเดอร์ทั้งหมด</p>
+        <h1 className="text-[22px] font-black text-[#111110] tracking-tight">ออเดอร์</h1>
+        <p className="text-[13px] text-[#9E9C99] mt-0.5">ประวัติงานและสถานะออเดอร์ทั้งหมด</p>
       </div>
 
       {/* Toolbar */}
@@ -122,7 +99,7 @@ export default function OrdersPage() {
               className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 shrink-0 ${
                 filter === f.value
                   ? 'bg-[#3B3A36] text-white shadow-sm'
-                  : 'bg-white text-[#878681] hover:text-[#2D2D2D] hover:bg-[#F0EDE8]'
+                  : 'bg-white text-[#6B6865] hover:text-[#111110] hover:bg-[#F0EDE8]'
               }`}
             >
               {f.dot && (
@@ -173,7 +150,7 @@ export default function OrdersPage() {
           </div>
           <button
             onClick={() => queryClient.refetchQueries({ queryKey: ['orders'] })}
-            className="flex items-center gap-2 px-4 py-2 bg-[#3B3A36] hover:opacity-90 text-white text-sm font-medium rounded-xl transition-all"
+            className="flex items-center gap-2 px-4 h-9 bg-[#3B3A36] hover:opacity-90 text-white text-sm font-medium rounded-xl transition-colors"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             ลองใหม่
@@ -182,7 +159,7 @@ export default function OrdersPage() {
       ) : (
         <>
           {/* ── Mobile/tablet cards (hidden on lg+) ──────────────────────── */}
-          <div className="lg:hidden bg-white rounded-[20px] border border-[#E5E5E3] overflow-hidden shadow-[0_2px_12px_rgb(0,0,0,0.04)]">
+          <div className="lg:hidden bg-white rounded-2xl border border-[#E8E6E3] overflow-hidden">
             {paged.length === 0 ? (
               <div className="flex flex-col items-center gap-3 py-16 text-[#878681]">
                 <FileText className="h-10 w-10 text-[#E5E5E3]" strokeWidth={1} />
@@ -220,9 +197,7 @@ export default function OrdersPage() {
                               {formatDate(order.createdAt).split(' ')[0]}
                             </span>
                           </div>
-                          <Badge variant={STATUS_BADGE[order.status]} className="shrink-0">
-                            {STATUS_LABELS[order.status]}
-                          </Badge>
+                          <StatusChip status={order.status} size="sm" className="shrink-0" />
                         </div>
                         {order.status === 'InvoicePending' && order.dueDate && (
                           <p className={`text-[10px] font-semibold mt-1 pl-4 ${new Date(order.dueDate) < new Date() ? 'text-red-500' : 'text-blue-500'}`}>
@@ -271,7 +246,7 @@ export default function OrdersPage() {
           </div>
 
           {/* ── Desktop table (hidden below lg) ──────────────────────────── */}
-          <div className="hidden lg:block bg-white rounded-[20px] border border-[#E5E5E3] overflow-hidden shadow-[0_2px_12px_rgb(0,0,0,0.04)]">
+          <div className="hidden lg:block bg-white rounded-2xl border border-[#E8E6E3] overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[680px] text-sm">
                 <thead className="bg-[#FAF9F7]">
@@ -313,9 +288,7 @@ export default function OrdersPage() {
                         {formatCurrency(order.totalAmount)}
                       </td>
                       <td className="px-5 py-4 text-center">
-                        <Badge variant={STATUS_BADGE[order.status]}>
-                          {STATUS_LABELS[order.status]}
-                        </Badge>
+                        <StatusChip status={order.status} />
                         {order.status === 'InvoicePending' && order.dueDate && (
                           <div className={`text-xs mt-1 font-medium ${new Date(order.dueDate) < new Date() ? 'text-red-500' : 'text-blue-500'}`}>
                             ครบ {new Intl.DateTimeFormat('th-TH', { day: 'numeric', month: 'short' }).format(new Date(order.dueDate))}

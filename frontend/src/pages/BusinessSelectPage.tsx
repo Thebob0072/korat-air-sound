@@ -1,9 +1,143 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Building2, Plus, Phone, MapPin, ChevronRight, X, Check, Pencil, Trash2, Car } from 'lucide-react';
+import { Building2, Plus, Phone, MapPin, ChevronRight, X, Check, Pencil, Trash2, Car, Lock, ChevronDown, LogOut, UserPlus, LogIn } from 'lucide-react';
 import { useBusiness } from '@/context/BusinessContext';
+import { useAccount } from '@/context/AccountContext';
 import type { Business, PosCategory } from '@/lib/business';
 import { CATEGORY_PRESETS } from '@/lib/business';
+import { hasPin } from '@/lib/pin';
+import type { Account } from '@/lib/account';
+
+// ── Account Avatar ────────────────────────────────────────────────────────────
+
+function AccountAvatar({ account, size = 32 }: { account: Account | null; size?: number }) {
+  const label  = account?.displayName?.charAt(0).toUpperCase() ?? '?';
+  const bg     = account?.color ?? '#9CA3AF';
+  const radius = size * 0.3;
+  return (
+    <div
+      className="flex items-center justify-center shrink-0 text-white font-bold select-none"
+      style={{ width: size, height: size, borderRadius: radius, background: bg, fontSize: size * 0.44 }}
+    >
+      {label}
+    </div>
+  );
+}
+
+// ── Account Switcher (top-right of page) ──────────────────────────────────────
+
+function AccountSwitcher() {
+  const navigate         = useNavigate();
+  const { accounts, current, switchAccount, removeLocal } = useAccount();
+  const [open, setOpen]  = useState(false);
+  const ref              = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener('mousedown', close);
+    return () => document.removeEventListener('mousedown', close);
+  }, [open]);
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        onClick={() => setOpen((v) => !v)}
+        className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-white/70 hover:bg-white border border-[#E0DDD8] shadow-sm transition-all"
+      >
+        <AccountAvatar account={current} size={26} />
+        <div className="text-left hidden sm:block">
+          <p className="text-[12px] font-semibold text-[#2D2D2D] leading-none">
+            {current?.displayName ?? 'ไม่ได้เข้าสู่ระบบ'}
+          </p>
+          {current?.email && (
+            <p className="text-[10px] text-[#878681] leading-none mt-0.5 truncate max-w-[140px]">
+              {current.email}
+            </p>
+          )}
+        </div>
+        <ChevronDown className={`h-3.5 w-3.5 text-[#878681] shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+
+      {open && (
+        <div className="absolute right-0 top-full mt-2 w-64 bg-white rounded-2xl shadow-[0_8px_32px_rgb(0,0,0,0.14)] border border-[#E5E3DF] z-50 overflow-hidden">
+          {/* Current account header */}
+          {current && (
+            <div className="flex items-center gap-3 px-4 py-3.5 bg-[#FAF9F7] border-b border-[#F0EDE8]">
+              <AccountAvatar account={current} size={36} />
+              <div className="min-w-0">
+                <p className="text-[13px] font-bold text-[#1A1917] truncate">{current.displayName}</p>
+                <p className="text-[11px] text-[#878681] truncate">{current.email}</p>
+              </div>
+            </div>
+          )}
+
+          {/* Other accounts */}
+          {accounts.filter((a) => a.id !== current?.id).length > 0 && (
+            <>
+              <div className="px-4 pt-2.5 pb-1">
+                <p className="text-[10px] font-semibold text-[#9B9894] uppercase tracking-wide">บัญชีอื่น</p>
+              </div>
+              {accounts
+                .filter((a) => a.id !== current?.id)
+                .map((a) => (
+                  <button
+                    key={a.id}
+                    onClick={() => { switchAccount(a.id); setOpen(false); }}
+                    className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-[#F7F5F2] transition-colors text-left"
+                  >
+                    <AccountAvatar account={a} size={28} />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[12px] font-semibold text-[#1A1917] truncate">{a.displayName}</p>
+                      <p className="text-[11px] text-[#878681] truncate">{a.email}</p>
+                    </div>
+                  </button>
+                ))}
+              <div className="border-t border-[#F0EDE8] mx-3 my-1" />
+            </>
+          )}
+
+          {/* Actions */}
+          <div className="p-1.5 space-y-0.5">
+            <button
+              onClick={() => { setOpen(false); navigate('/signup?mode=login'); }}
+              className="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-[#F7F5F2] transition-colors text-left"
+            >
+              <div className="w-6 h-6 rounded-lg bg-[#F0EDE8] flex items-center justify-center shrink-0">
+                <LogIn className="h-3.5 w-3.5 text-[#4A4845]" />
+              </div>
+              <span className="text-[12px] font-medium text-[#4A4845]">เข้าสู่ระบบบัญชีอื่น</span>
+            </button>
+            <button
+              onClick={() => { setOpen(false); navigate('/signup'); }}
+              className="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-[#F7F5F2] transition-colors text-left"
+            >
+              <div className="w-6 h-6 rounded-lg bg-[#F0EDE8] flex items-center justify-center shrink-0">
+                <UserPlus className="h-3.5 w-3.5 text-[#4A4845]" />
+              </div>
+              <span className="text-[12px] font-medium text-[#4A4845]">สร้างบัญชีใหม่</span>
+            </button>
+            {current && (
+              <button
+                onClick={() => { removeLocal(current.id); setOpen(false); }}
+                className="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-red-50 transition-colors text-left group"
+              >
+                <div className="w-6 h-6 rounded-lg bg-[#F0EDE8] group-hover:bg-red-100 flex items-center justify-center shrink-0 transition-colors">
+                  <LogOut className="h-3.5 w-3.5 text-[#4A4845] group-hover:text-red-500 transition-colors" />
+                </div>
+                <span className="text-[12px] font-medium text-[#4A4845] group-hover:text-red-500 transition-colors">
+                  ออกจากบัญชีนี้
+                </span>
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
 
 // ── Create / Edit form ────────────────────────────────────────────────────────
 
@@ -262,7 +396,17 @@ export default function BusinessSelectPage() {
   };
 
   const handleEnter = () => {
-    if (selected) navigate(from, { replace: true });
+    if (!selected) return;
+    if (hasPin(selected.id)) {
+      navigate(`/pin?to=${encodeURIComponent(from)}`);
+    } else {
+      navigate(from, { replace: true });
+    }
+  };
+
+  const handlePinSetup = () => {
+    if (!selected) return;
+    navigate(`/pin?setup=1&to=${encodeURIComponent(from)}`);
   };
 
   const handleCreate = (data: FormData) => {
@@ -283,7 +427,12 @@ export default function BusinessSelectPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#ECEAE6] flex flex-col items-center justify-center p-4 sm:p-8">
+    <div className="min-h-screen bg-[#ECEAE6] flex flex-col items-center justify-center p-4 sm:p-8 relative">
+      {/* Account switcher — top right */}
+      <div className="absolute top-4 right-4 sm:top-5 sm:right-5 z-10">
+        <AccountSwitcher />
+      </div>
+
       {/* Header */}
       <div className="text-center mb-10">
         <div className="h-16 w-16 bg-[#3B3A36] rounded-[22px] flex items-center justify-center mx-auto mb-4 shadow-[0_8px_24px_rgb(0,0,0,0.18)]">
@@ -326,9 +475,23 @@ export default function BusinessSelectPage() {
           disabled={!selected}
           className="w-full h-14 bg-[#3B3A36] hover:opacity-90 disabled:opacity-30 disabled:cursor-not-allowed text-white text-base font-bold rounded-2xl transition-all shadow-[0_4px_16px_rgb(0,0,0,0.15)] flex items-center justify-center gap-2"
         >
+          {selected && hasPin(selected.id) && <Lock className="h-4 w-4 opacity-60" />}
           ยืนยันธุรกิจ
           <ChevronRight className="h-5 w-5" />
         </button>
+
+        {/* PIN management */}
+        {selected && (
+          <div className="text-center mt-3">
+            <button
+              onClick={handlePinSetup}
+              className="inline-flex items-center gap-1.5 text-xs text-[#9B9894] hover:text-[#3B3A36] transition-colors"
+            >
+              <Lock className="h-3 w-3" />
+              {hasPin(selected.id) ? 'เปลี่ยนรหัส PIN' : 'ตั้งรหัส PIN'}
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Modals */}

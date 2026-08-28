@@ -106,6 +106,174 @@ model OrderItem {
   @@map("order_items")
 }
 
+// ─── P&L: Expenses ────────────────────────────────────────────────────────────
+
+model Expense {
+  id          String          @id @default(uuid())
+  category    ExpenseCategory
+  description String          @db.VarChar(500)
+  amount      Decimal         @db.Decimal(12, 2)
+  date        DateTime        @db.Date
+  note        String?         @db.VarChar(1000)
+  createdAt   DateTime        @default(now()) @map("created_at")
+  updatedAt   DateTime        @updatedAt @map("updated_at")
+
+  @@index([date])
+  @@map("expenses")
+}
+
+enum ExpenseCategory {
+  SUPPLIES      // วัสดุสิ้นเปลือง
+  INVENTORY     // สต็อก / อะไหล่
+  RENT          // ค่าเช่า
+  SALARY        // เงินเดือน / ค่าแรง
+  UTILITIES     // ค่าน้ำ ค่าไฟ อินเทอร์เน็ต
+  EQUIPMENT     // ซื้อ/ซ่อมเครื่องมือ
+  INSURANCE     // ประกัน
+  MARKETING     // โฆษณา
+  TAX           // ภาษี
+  OTHER         // อื่นๆ
+}
+
+// ─── PHASE 1 — Full Multi-tenant + RBAC + PDPA-compliant Auth ──────────────────
+//
+// ── Security (จาก research 2025) ──────────────────────────────────────────────
+//  Password hashing: Argon2id (m=64MB,t=3,p=4) หรือ bcrypt cost=12 (~300ms)
+//  Session: opaque refresh token (30d) + short JWT access token (15min)
+//  Lockout: 5 attempts → 15min lock (log all failures)
+//  Terms consent: เก็บ timestamp+IP+version เสมอ (PDPA + legal proof)
+//
+// model Account {
+//   id                String           @id @default(uuid())
+//   email             String           @unique
+//   passwordHash      String?          // Argon2id, null=Google OAuth
+//   googleId          String?          @unique
+//   displayName       String
+//   phone             String?
+//   avatarUrl         String?
+//   emailVerified     Boolean          @default(false)
+//   // PDPA — เก็บ consent timestamp + version (OWASP + Thai law)
+//   consentVersion    String?
+//   consentAcceptedAt DateTime?
+//   // Security
+//   loginAttempts     Int              @default(0)
+//   lockedUntil       DateTime?        // lockout after 5 fails
+//   // Relations
+//   memberships       BusinessMember[]
+//   sessions          Session[]
+//   consentLog        ConsentRecord[]
+//   createdAt         DateTime         @default(now())
+//   updatedAt         DateTime         @updatedAt
+//   deletedAt         DateTime?        // soft-delete สำหรับ PDPA right-to-erasure
+//   @@map(accounts)
+// }
+//
+// ── PDPA Consent Audit Trail ──────────────────────────────────────────────────
+// model ConsentRecord {
+//   id         String   @id @default(uuid())
+//   accountId  String
+//   account    Account  @relation(...)
+//   version    String   // "1.0", "1.1" etc.
+//   acceptedAt DateTime @default(now())
+//   ipAddress  String?  @db.VarChar(45)
+//   userAgent  String?  @db.VarChar(512)
+//   @@map(consent_records)
+// }
+//
+// ── Business / Tenant ─────────────────────────────────────────────────────────
+// model Business {
+//   id             String           @id @default(uuid())
+//   name           String
+//   tagline        String?
+//   address        String?
+//   phone          String?
+//   taxId          String?          // เลขประจำตัวผู้เสียภาษี
+//   logoUrl        String?
+//   printWidth     Int              @default(58)
+//   receiptFooter  String?
+//   posCategories  Json?
+//   pinHash        String?          // PBKDF2 device PIN
+//   pinAttempts    Int              @default(0)
+//   pinLockedUntil DateTime?
+//   plan           Plan             @default(FREE)
+//   planExpiresAt  DateTime?
+//   members        BusinessMember[]
+//   customers      Customer[]
+//   vehicles       Vehicle[]
+//   orders         Order[]
+//   products       Product[]
+//   technicians    Technician[]
+//   expenses       Expense[]
+//   createdAt      DateTime         @default(now())
+//   updatedAt      DateTime         @updatedAt
+//   deletedAt      DateTime?
+//   @@map("businesses")
+// }
+//
+// ── RBAC: Business Members ────────────────────────────────────────────────────
+// model BusinessMember {
+//   id          String      @id @default(uuid())
+//   businessId  String
+//   business    Business    @relation(...)
+//   accountId   String?     // null = invited ยังไม่ register
+//   account     Account?    @relation(...)
+//   role        MemberRole  @default(TECHNICIAN)
+//   pinHash     String?     // PIN ส่วนตัวของพนักงาน
+//   inviteEmail String?
+//   invitedBy   String?
+//   invitedAt   DateTime?
+//   acceptedAt  DateTime?
+//   isActive    Boolean     @default(true)
+//   displayName String?
+//   permissions Json?
+//   createdAt   DateTime    @default(now())
+//   updatedAt   DateTime    @updatedAt
+//   @@unique([businessId, accountId])
+//   @@map("business_members")
+// }
+// enum MemberRole {
+//   OWNER       // ทุกอย่าง รวม ลบ + ตั้งค่า + P&L + จัดการสมาชิก
+//   MANAGER     // ทุกอย่าง ยกเว้น ตั้งค่าธุรกิจ + ลบข้อมูล
+//   CASHIER     // POS + ออเดอร์ + ชำระเงิน (ไม่เห็น P&L)
+//   TECHNICIAN  // ออเดอร์ของตัวเองเท่านั้น + แก้สถานะ
+//   VIEWER      // read-only ทั้งหมด (นักลงทุน / ผู้ตรวจสอบ)
+// }
+//
+// ── Sessions (opaque token pattern) ──────────────────────────────────────────
+// model Session {
+//   id            String    @id @default(uuid())
+//   accountId     String
+//   account       Account   @relation(...)
+//   token         String    @unique @db.VarChar(256) // random 256-bit opaque
+//   businessId    String?
+//   memberRole    String?
+//   userAgent     String?   @db.VarChar(512)
+//   ipAddress     String?   @db.VarChar(45)
+//   expiresAt     DateTime  // 30 days refresh window
+//   createdAt     DateTime  @default(now())
+//   @@index([token])
+//   @@map("sessions")
+// }
+//
+// enum Plan { FREE PRO BUSINESS }
+//
+// ── P&L: Gross vs Net (แยก COGS กับ Operating Expenses) ─────────────────────
+// COGS (cost of goods sold) = costPrice * quantity ต่อ OrderItem
+//   → ดึงจาก Product.costPrice × ยอดขาย (already in DB)
+// Operating Expenses = model Expense (new, ดูด้านบน)
+// Gross Profit  = Revenue − COGS
+// Net Profit    = Gross Profit − Operating Expenses
+//
+// ── Migration Checklist ───────────────────────────────────────────────────────
+//  1. Uncomment Account, ConsentRecord, Business, BusinessMember, Session
+//  2. Add businessId FK to Customer, Vehicle, Order, Product, Technician, Expense
+//  3. prisma migrate dev --name add_multitenancy_rbac
+//  4. Seed: link existing rows to default business, create OWNER BusinessMember
+//  5. Add auth middleware: verify opaque token → inject accountId+businessId+role
+//  6. Update all route handlers to filter by req.businessId
+//  7. Role-check middleware สำหรับ sensitive routes
+// ─────────────────────────────────────────────────────────────────────────────
+
 enum ProductCategory {
   AirCon
   Tint

@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { getDashboard } from '@/lib/api';
 import { formatCurrency, formatDate } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 import type { Order } from '@/types';
 
 // ── helpers ───────────────────────────────────────────────────────────────────
@@ -15,8 +16,8 @@ const STATUS_TH: Record<string, string> = {
   InvoicePending: 'วางบิล', Paid: 'ชำระแล้ว',
 };
 const STATUS_DOT: Record<string, string> = {
-  InProgress: 'bg-sky-500', WaitingForParts: 'bg-amber-400', Ready: 'bg-emerald-500',
-  InvoicePending: 'bg-blue-500', Paid: 'bg-emerald-500',
+  InProgress: 'bg-sky-400', WaitingForParts: 'bg-amber-400', Ready: 'bg-emerald-500',
+  InvoicePending: 'bg-blue-400', Paid: 'bg-emerald-500',
 };
 
 function dueDays(iso: string | null | undefined) {
@@ -27,23 +28,36 @@ function dueDays(iso: string | null | undefined) {
 // ── KPI card ──────────────────────────────────────────────────────────────────
 
 function KpiCard({
-  label, amount, sub, accent = false, warn = false,
+  label, amount, sub, highlight = false, warn = false,
 }: {
-  label: string; amount: string; sub: string; accent?: boolean; warn?: boolean;
+  label: string; amount: string; sub: string; highlight?: boolean; warn?: boolean;
 }) {
   return (
-    <div className={`rounded-[20px] border p-5 shadow-[0_2px_12px_rgb(0,0,0,0.04)] ${
-      warn ? 'bg-red-50 border-red-200' : accent ? 'bg-[#3B3A36] border-[#3B3A36]' : 'bg-white border-[#E5E5E3]'
-    }`}>
-      <p className={`text-xs font-semibold uppercase tracking-wider mb-3 ${
-        warn ? 'text-red-500' : accent ? 'text-white/60' : 'text-[#9B9894]'
-      }`}>{label}</p>
-      <p className={`font-mono font-black text-2xl leading-none tabular-nums ${
-        warn ? 'text-red-600' : accent ? 'text-white' : 'text-[#2D2D2D]'
-      }`}>{amount}</p>
-      <p className={`text-xs mt-2 ${
-        warn ? 'text-red-400' : accent ? 'text-white/50' : 'text-[#9B9894]'
-      }`}>{sub}</p>
+    <div className={cn(
+      'relative bg-white rounded-2xl border p-5 overflow-hidden',
+      warn     ? 'border-red-200 bg-red-50/40' : 'border-[#E8E6E3]',
+    )}>
+      {highlight && (
+        <span className="absolute top-0 left-0 h-full w-1 bg-[#E8C547] rounded-l-2xl" />
+      )}
+      <p className={cn(
+        'text-[11px] font-semibold uppercase tracking-widest mb-3',
+        warn ? 'text-red-400' : highlight ? 'text-[#B89A28]' : 'text-[#9E9C99]',
+      )}>
+        {label}
+      </p>
+      <p className={cn(
+        'font-mono font-black text-[1.5rem] leading-none tabular-nums',
+        warn ? 'text-red-600' : 'text-[#111110]',
+      )}>
+        {amount}
+      </p>
+      <p className={cn(
+        'text-[12px] mt-2',
+        warn ? 'text-red-400' : 'text-[#9E9C99]',
+      )}>
+        {sub}
+      </p>
     </div>
   );
 }
@@ -51,64 +65,79 @@ function KpiCard({
 // ── Order row ─────────────────────────────────────────────────────────────────
 
 function OrderRow({ order, onClick }: { order: Order; onClick: () => void }) {
-  const plate = order.vehicle?.licensePlate ?? '—';
+  const plate    = order.vehicle?.licensePlate ?? '—';
   const customer = order.vehicle?.customer;
-  const status = order.status;
-  const days = dueDays(order.dueDate);
-  const overdue = status === 'InvoicePending' && days !== null && days < 0;
+  const status   = order.status;
+  const days     = dueDays(order.dueDate);
+  const overdue  = status === 'InvoicePending' && days !== null && days < 0;
 
   return (
     <button
       onClick={onClick}
       className="w-full flex items-center gap-3 px-4 py-3 hover:bg-[#F7F5F2] transition-colors text-left border-b border-[#F7F5F2] last:border-0"
     >
-      <span className={`h-2 w-2 rounded-full shrink-0 ${STATUS_DOT[status] ?? 'bg-[#C0BEBA]'}`} />
+      <span className={cn('h-2 w-2 rounded-full shrink-0', STATUS_DOT[status] ?? 'bg-[#C0BEBA]')} />
       <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2">
-          <span className="font-mono text-sm font-bold text-[#2D2D2D] tracking-wide">{plate}</span>
-          <span className="text-xs text-[#878681]">{STATUS_TH[status] ?? status}</span>
-          {overdue && <span className="text-[10px] font-bold text-red-600 bg-red-50 px-1.5 py-0.5 rounded-full">เกินกำหนด</span>}
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="font-mono text-sm font-bold text-[#111110] tracking-wide">{plate}</span>
+          <span className="text-xs text-[#9E9C99]">{STATUS_TH[status] ?? status}</span>
+          {overdue && (
+            <span className="text-[10px] font-bold text-red-600 bg-red-50 px-1.5 py-0.5 rounded-full">เกินกำหนด</span>
+          )}
           {status === 'InvoicePending' && days !== null && days >= 0 && days <= 7 && (
-            <span className="text-[10px] font-semibold text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded-full">ครบใน {days} วัน</span>
+            <span className="text-[10px] font-semibold text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded-full">ครบใน {days}ว</span>
           )}
         </div>
-        <p className="text-xs text-[#9B9894] mt-0.5 truncate">
-          {customer?.name ?? customer?.phone ?? <span className="italic">ไม่ระบุ</span>}
+        <p className="text-xs text-[#9E9C99] mt-0.5 truncate">
+          {customer?.name ?? customer?.phone ?? <span className="italic text-[#C0BEBA]">ไม่ระบุ</span>}
           {' · '}{formatDate(order.updatedAt ?? order.createdAt).split(' ')[0]}
         </p>
       </div>
-      <span className="font-mono text-sm font-semibold text-[#2D2D2D] shrink-0">
+      <span className="font-mono text-sm font-semibold text-[#111110] shrink-0">
         {formatCurrency(order.totalAmount)}
       </span>
     </button>
   );
 }
 
-// ── Section card ─────────────────────────────────────────────────────────────
+// ── Section card ──────────────────────────────────────────────────────────────
 
 function Section({
-  title, count, linkTo, linkLabel = 'ดูทั้งหมด', children, empty,
-  onLinkClick,
+  title, count, linkLabel = 'ดูทั้งหมด', children, empty, onLinkClick,
 }: {
-  title: string; count?: number; linkTo?: string; linkLabel?: string;
+  title: string; count?: number; linkLabel?: string;
   children: React.ReactNode; empty?: boolean; onLinkClick?: () => void;
 }) {
   return (
-    <div className="bg-white rounded-[20px] border border-[#E5E5E3] overflow-hidden shadow-[0_2px_12px_rgb(0,0,0,0.04)]">
-      <div className="flex items-center justify-between px-5 py-4 border-b border-[#F0EDE8]">
+    <div className="bg-white rounded-2xl border border-[#E8E6E3] overflow-hidden">
+      <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#F0EDE8]">
         <div className="flex items-center gap-2">
-          <h2 className="text-sm font-bold text-[#2D2D2D]">{title}</h2>
-          {count !== undefined && (
-            <span className="text-xs font-bold text-[#878681] bg-[#F0EDE8] px-2 py-0.5 rounded-full">{count}</span>
+          <h2 className="text-[13px] font-bold text-[#111110]">{title}</h2>
+          {count !== undefined && count > 0 && (
+            <span className="text-[11px] font-bold text-[#6B6865] bg-[#F0EDE8] px-2 py-0.5 rounded-full tabular-nums">{count}</span>
           )}
         </div>
-        {linkTo && !empty && (
-          <button onClick={onLinkClick} className="flex items-center gap-1 text-xs text-[#878681] hover:text-[#2D2D2D] transition-colors font-medium">
+        {onLinkClick && !empty && (
+          <button
+            onClick={onLinkClick}
+            className="flex items-center gap-1 text-[12px] text-[#9E9C99] hover:text-[#111110] transition-colors font-medium"
+          >
             {linkLabel} <ArrowRight className="h-3 w-3" />
           </button>
         )}
       </div>
       {children}
+    </div>
+  );
+}
+
+// ── Empty state ───────────────────────────────────────────────────────────────
+
+function Empty({ icon: Icon, label }: { icon: React.ElementType; label: string }) {
+  return (
+    <div className="flex flex-col items-center gap-2 py-10 text-[#C0BEBA]">
+      <Icon className="h-7 w-7" strokeWidth={1} />
+      <p className="text-sm text-[#9E9C99]">{label}</p>
     </div>
   );
 }
@@ -126,10 +155,14 @@ export default function Dashboard() {
     retry: 1,
   });
 
+  const today = new Date().toLocaleDateString('th-TH', {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+  });
+
   if (isPending) {
     return (
       <div className="flex items-center justify-center py-24">
-        <Loader2 className="h-8 w-8 animate-spin text-[#878681]" />
+        <Loader2 className="h-8 w-8 animate-spin text-[#C0BEBA]" />
       </div>
     );
   }
@@ -137,25 +170,18 @@ export default function Dashboard() {
   if (isError || !data) {
     return (
       <div className="space-y-6">
-        <div className="flex items-start justify-between">
-          <div>
-            <h1 className="text-2xl font-bold text-[#1A1917] tracking-tight">ภาพรวม</h1>
-            <p className="text-sm text-[#878681] mt-0.5">
-              {new Date().toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
-            </p>
-          </div>
-        </div>
+        <PageHeader title="ภาพรวม" sub={today} />
         <div className="flex flex-col items-center justify-center py-20 gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-red-50 flex items-center justify-center">
-            <AlertCircle className="h-7 w-7 text-red-400" strokeWidth={1.5} />
+          <div className="w-12 h-12 rounded-2xl bg-[#F7F5F2] flex items-center justify-center">
+            <AlertCircle className="h-6 w-6 text-[#C0BEBA]" strokeWidth={1.5} />
           </div>
           <div className="text-center">
-            <p className="text-sm font-semibold text-[#2D2D2D]">เชื่อมต่อ backend ไม่ได้</p>
-            <p className="text-xs text-[#9B9894] mt-1">ตรวจสอบว่า backend กำลังทำงานอยู่</p>
+            <p className="text-sm font-semibold text-[#111110]">เชื่อมต่อ backend ไม่ได้</p>
+            <p className="text-xs text-[#9E9C99] mt-1">ตรวจสอบว่า backend กำลังทำงานอยู่</p>
           </div>
           <button
             onClick={() => queryClient.refetchQueries({ queryKey: ['dashboard'] })}
-            className="flex items-center gap-2 px-4 py-2 bg-[#3B3A36] hover:opacity-90 text-white text-sm font-medium rounded-xl transition-all"
+            className="flex items-center gap-2 px-4 h-9 bg-[#3B3A36] hover:opacity-90 text-white text-sm font-medium rounded-xl transition-colors"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             ลองใหม่
@@ -166,21 +192,18 @@ export default function Dashboard() {
   }
 
   const { revenue, active, credit, recentPaid, newCustomersMonth } = data;
-  const overdueOrders = credit.orders.filter((o) => dueDays(o.dueDate) !== null && dueDays(o.dueDate)! < 0);
+  const overdueOrders = credit.orders.filter(
+    (o) => dueDays(o.dueDate) !== null && dueDays(o.dueDate)! < 0,
+  );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Header */}
-      <div className="flex items-start justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-[#1A1917] tracking-tight">ภาพรวม</h1>
-          <p className="text-sm text-[#878681] mt-0.5">
-            {new Date().toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
-          </p>
-        </div>
+      <div className="flex items-start justify-between gap-4">
+        <PageHeader title="ภาพรวม" sub={today} />
         <button
           onClick={() => navigate('/')}
-          className="h-10 px-4 bg-[#3B3A36] hover:opacity-90 text-white text-sm font-semibold rounded-2xl transition-all flex items-center gap-2"
+          className="h-9 px-4 bg-[#3B3A36] hover:opacity-90 text-white text-sm font-semibold rounded-xl transition-colors flex items-center gap-2 shrink-0"
         >
           <Car className="h-4 w-4" />
           เปิดบิล
@@ -193,7 +216,7 @@ export default function Dashboard() {
           label="วันนี้"
           amount={formatCurrency(revenue.today.amount)}
           sub={`${revenue.today.orders} ออเดอร์`}
-          accent
+          highlight
         />
         <KpiCard
           label="เดือนนี้"
@@ -203,148 +226,97 @@ export default function Dashboard() {
         <KpiCard
           label="งานกำลังทำ"
           amount={String(active.count)}
-          sub="InProgress · รออะไหล่ · รอส่งมอบ"
+          sub="InProgress · รออะไหล่ · Ready"
         />
         <KpiCard
-          label="ค้างชำระ (เครดิต)"
+          label="ค้างชำระ"
           amount={formatCurrency(credit.total)}
-          sub={`${credit.orders.length} ออเดอร์${credit.overdueCount > 0 ? ` · เกินกำหนด ${credit.overdueCount}` : ''}`}
+          sub={`${credit.orders.length} ออเดอร์${credit.overdueCount > 0 ? ` · เกิน ${credit.overdueCount}` : ''}`}
           warn={credit.overdueCount > 0}
         />
       </div>
 
-      {/* Secondary stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        <div className="bg-white rounded-[16px] border border-[#E5E5E3] px-4 py-3.5 flex items-center gap-3">
-          <div className="h-9 w-9 rounded-xl bg-emerald-50 flex items-center justify-center shrink-0">
-            <TrendingUp className="h-4 w-4 text-emerald-600" />
-          </div>
-          <div>
-            <p className="text-xs text-[#9B9894] font-medium">ยอดปีนี้</p>
-            <p className="font-mono font-bold text-[#2D2D2D]">{formatCurrency(revenue.thisYear.amount)}</p>
-          </div>
-        </div>
-        <div className="bg-white rounded-[16px] border border-[#E5E5E3] px-4 py-3.5 flex items-center gap-3">
-          <div className="h-9 w-9 rounded-xl bg-violet-50 flex items-center justify-center shrink-0">
-            <Users className="h-4 w-4 text-violet-600" />
-          </div>
-          <div>
-            <p className="text-xs text-[#9B9894] font-medium">ลูกค้าใหม่เดือนนี้</p>
-            <p className="font-mono font-bold text-[#2D2D2D]">{newCustomersMonth} คน</p>
-          </div>
-        </div>
-        <div className="bg-white rounded-[16px] border border-[#E5E5E3] px-4 py-3.5 flex items-center gap-3 col-span-2 sm:col-span-1">
-          <div className="h-9 w-9 rounded-xl bg-amber-50 flex items-center justify-center shrink-0">
-            <CreditCard className="h-4 w-4 text-amber-600" />
-          </div>
-          <div>
-            <p className="text-xs text-[#9B9894] font-medium">เกินกำหนดชำระ</p>
-            <p className={`font-mono font-bold ${credit.overdueCount > 0 ? 'text-red-600' : 'text-[#2D2D2D]'}`}>
-              {credit.overdueCount} ออเดอร์
-            </p>
-          </div>
-        </div>
+      {/* Secondary row */}
+      <div className="grid grid-cols-3 gap-3">
+        <MiniStat icon={TrendingUp} iconBg="bg-emerald-50" iconColor="text-emerald-600"
+          label="ยอดปีนี้" value={formatCurrency(revenue.thisYear.amount)} />
+        <MiniStat icon={Users} iconBg="bg-violet-50" iconColor="text-violet-500"
+          label="ลูกค้าใหม่เดือนนี้" value={`${newCustomersMonth} คน`} />
+        <MiniStat icon={CreditCard} iconBg={credit.overdueCount > 0 ? 'bg-red-50' : 'bg-amber-50'}
+          iconColor={credit.overdueCount > 0 ? 'text-red-500' : 'text-amber-500'}
+          label="เกินกำหนดชำระ" value={`${credit.overdueCount} ออเดอร์`}
+          valueColor={credit.overdueCount > 0 ? 'text-red-600' : undefined}
+        />
       </div>
 
       {/* Main grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
 
         {/* Active orders */}
-        <Section
-          title="งานที่กำลังดำเนินการ"
-          count={active.count}
-          linkTo="/orders"
-          onLinkClick={() => navigate('/orders')}
-          empty={active.count === 0}
-        >
-          {active.count === 0 ? (
-            <div className="flex flex-col items-center gap-2 py-10 text-[#9B9894]">
-              <CheckCircle2 className="h-8 w-8 text-emerald-300" strokeWidth={1} />
-              <p className="text-sm">ไม่มีงานค้างอยู่</p>
-            </div>
-          ) : (
-            <div>
-              {active.orders.map((o) => (
-                <OrderRow key={o.id} order={o} onClick={() => navigate(`/orders/${o.id}`)} />
-              ))}
-            </div>
-          )}
+        <Section title="งานกำลังดำเนินการ" count={active.count}
+          onLinkClick={() => navigate('/orders')} empty={active.count === 0}>
+          {active.count === 0
+            ? <Empty icon={CheckCircle2} label="ไม่มีงานค้างอยู่" />
+            : active.orders.map((o) => (
+              <OrderRow key={o.id} order={o} onClick={() => navigate(`/orders/${o.id}`)} />
+            ))}
         </Section>
 
-        {/* Credit / receivables */}
-        <Section
-          title="ลูกหนี้เครดิต"
-          count={credit.orders.length}
-          linkTo="/receivables"
-          linkLabel="หน้าลูกหนี้"
-          onLinkClick={() => navigate('/receivables')}
-          empty={credit.orders.length === 0}
-        >
-          {credit.orders.length === 0 ? (
-            <div className="flex flex-col items-center gap-2 py-10 text-[#9B9894]">
-              <CheckCircle2 className="h-8 w-8 text-emerald-300" strokeWidth={1} />
-              <p className="text-sm">ไม่มีลูกหนี้คงค้าง</p>
-            </div>
-          ) : (
-            <div>
-              {/* Overdue first */}
-              {overdueOrders.length > 0 && (
-                <div className="px-4 py-2 bg-red-50 border-b border-red-100 flex items-center gap-2">
-                  <AlertCircle className="h-3.5 w-3.5 text-red-500" />
-                  <span className="text-xs font-semibold text-red-600">เกินกำหนด {overdueOrders.length} ออเดอร์</span>
-                </div>
-              )}
-              {credit.orders.slice(0, 8).map((o) => (
-                <OrderRow key={o.id} order={o} onClick={() => navigate(`/orders/${o.id}`)} />
-              ))}
-              {credit.orders.length > 8 && (
-                <button
-                  onClick={() => navigate('/receivables')}
-                  className="w-full py-3 text-xs text-[#878681] hover:text-[#2D2D2D] hover:bg-[#F7F5F2] transition-colors flex items-center justify-center gap-1"
-                >
-                  + อีก {credit.orders.length - 8} ออเดอร์ <ArrowRight className="h-3 w-3" />
-                </button>
-              )}
-            </div>
-          )}
+        {/* Credit */}
+        <Section title="ลูกหนี้เครดิต" count={credit.orders.length}
+          linkLabel="หน้าลูกหนี้" onLinkClick={() => navigate('/receivables')} empty={credit.orders.length === 0}>
+          {credit.orders.length === 0
+            ? <Empty icon={CheckCircle2} label="ไม่มีลูกหนี้คงค้าง" />
+            : (
+              <div>
+                {overdueOrders.length > 0 && (
+                  <div className="px-4 py-2 bg-red-50 border-b border-red-100 flex items-center gap-2">
+                    <AlertCircle className="h-3.5 w-3.5 text-red-400" />
+                    <span className="text-xs font-semibold text-red-500">เกินกำหนด {overdueOrders.length} ออเดอร์</span>
+                  </div>
+                )}
+                {credit.orders.slice(0, 8).map((o) => (
+                  <OrderRow key={o.id} order={o} onClick={() => navigate(`/orders/${o.id}`)} />
+                ))}
+                {credit.orders.length > 8 && (
+                  <button onClick={() => navigate('/receivables')}
+                    className="w-full py-3 text-xs text-[#9E9C99] hover:text-[#111110] hover:bg-[#F7F5F2] transition-colors flex items-center justify-center gap-1">
+                    + อีก {credit.orders.length - 8} ออเดอร์ <ArrowRight className="h-3 w-3" />
+                  </button>
+                )}
+              </div>
+            )}
         </Section>
 
         {/* Recent paid */}
-        <Section
-          title="ชำระเงินล่าสุด"
-          count={recentPaid.length}
-          linkTo="/orders"
-          onLinkClick={() => navigate('/orders')}
-          empty={recentPaid.length === 0}
-        >
-          {recentPaid.length === 0 ? (
-            <div className="flex flex-col items-center gap-2 py-10 text-[#9B9894]">
-              <Clock className="h-8 w-8 text-[#E5E5E3]" strokeWidth={1} />
-              <p className="text-sm">ยังไม่มีออเดอร์ที่ชำระ</p>
-            </div>
-          ) : (
-            <div>
-              {recentPaid.map((o) => (
-                <OrderRow key={o.id} order={o} onClick={() => navigate(`/orders/${o.id}`)} />
-              ))}
-            </div>
-          )}
+        <Section title="ชำระเงินล่าสุด" count={recentPaid.length}
+          onLinkClick={() => navigate('/orders')} empty={recentPaid.length === 0}>
+          {recentPaid.length === 0
+            ? <Empty icon={Clock} label="ยังไม่มีออเดอร์ที่ชำระ" />
+            : recentPaid.map((o) => (
+              <OrderRow key={o.id} order={o} onClick={() => navigate(`/orders/${o.id}`)} />
+            ))}
         </Section>
 
         {/* Quick actions */}
-        <div className="bg-white rounded-[20px] border border-[#E5E5E3] p-5 shadow-[0_2px_12px_rgb(0,0,0,0.04)]">
-          <h2 className="text-sm font-bold text-[#2D2D2D] mb-4">ทางลัด</h2>
+        <div className="bg-white rounded-2xl border border-[#E8E6E3] p-5">
+          <h2 className="text-[13px] font-bold text-[#111110] mb-4">ทางลัด</h2>
           <div className="grid grid-cols-2 gap-2.5">
             {[
-              { label: 'เปิดบิลใหม่',   icon: Car,         to: '/',             bg: 'bg-[#3B3A36]', fg: 'text-white' },
-              { label: 'ดูออเดอร์',     icon: Wrench,      to: '/orders',       bg: 'bg-[#F0EDE8]', fg: 'text-[#3B3A36]' },
-              { label: 'ลูกค้า',        icon: Users,       to: '/customers',    bg: 'bg-[#F0EDE8]', fg: 'text-[#3B3A36]' },
-              { label: 'ลูกหนี้',       icon: CreditCard,  to: '/receivables',  bg: credit.overdueCount > 0 ? 'bg-red-500' : 'bg-[#F0EDE8]', fg: credit.overdueCount > 0 ? 'text-white' : 'text-[#3B3A36]' },
-            ].map(({ label, icon: Icon, to, bg, fg }) => (
+              { label: 'เปิดบิลใหม่',  icon: Car,        to: '/',            dark: true },
+              { label: 'ดูออเดอร์',    icon: Wrench,     to: '/orders',      dark: false },
+              { label: 'ลูกค้า',       icon: Users,      to: '/customers',   dark: false },
+              { label: 'ลูกหนี้',      icon: CreditCard, to: '/receivables', warn: credit.overdueCount > 0 },
+            ].map(({ label, icon: Icon, to, dark, warn }) => (
               <button
                 key={to}
                 onClick={() => navigate(to)}
-                className={`${bg} ${fg} rounded-2xl p-4 flex flex-col gap-2.5 items-start hover:opacity-90 active:scale-[0.98] transition-all`}
+                className={cn(
+                  'rounded-2xl p-4 flex flex-col gap-2.5 items-start hover:opacity-90 active:scale-[0.98] transition-all',
+                  warn  ? 'bg-red-500 text-white' :
+                  dark  ? 'bg-[#3B3A36] text-white' :
+                          'bg-[#F7F5F2] text-[#111110]',
+                )}
               >
                 <Icon className="h-5 w-5" />
                 <span className="text-sm font-semibold leading-tight">{label}</span>
@@ -353,6 +325,36 @@ export default function Dashboard() {
           </div>
         </div>
 
+      </div>
+    </div>
+  );
+}
+
+// ── Shared sub-components ─────────────────────────────────────────────────────
+
+function PageHeader({ title, sub }: { title: string; sub: string }) {
+  return (
+    <div>
+      <h1 className="text-[22px] font-black text-[#111110] tracking-tight">{title}</h1>
+      <p className="text-[13px] text-[#9E9C99] mt-0.5">{sub}</p>
+    </div>
+  );
+}
+
+function MiniStat({
+  icon: Icon, iconBg, iconColor, label, value, valueColor,
+}: {
+  icon: React.ElementType; iconBg: string; iconColor: string;
+  label: string; value: string; valueColor?: string;
+}) {
+  return (
+    <div className="bg-white rounded-2xl border border-[#E8E6E3] px-4 py-3.5 flex items-center gap-3">
+      <div className={cn('h-9 w-9 rounded-xl flex items-center justify-center shrink-0', iconBg)}>
+        <Icon className={cn('h-4 w-4', iconColor)} />
+      </div>
+      <div className="min-w-0">
+        <p className="text-[11px] text-[#9E9C99] font-medium truncate">{label}</p>
+        <p className={cn('font-mono font-bold text-[#111110] text-sm truncate', valueColor)}>{value}</p>
       </div>
     </div>
   );

@@ -175,6 +175,50 @@ export interface CustomerDetail {
 export const getCustomerDetail = (id: string) =>
   api.get<CustomerDetail>(`/customers/${id}`).then((r) => r.data);
 
+// ─── Expenses + P&L ──────────────────────────────────────────────────────────
+
+export type ExpenseCategory =
+  | 'SUPPLIES' | 'INVENTORY' | 'RENT' | 'SALARY' | 'UTILITIES'
+  | 'EQUIPMENT' | 'INSURANCE' | 'MARKETING' | 'TAX' | 'OTHER';
+
+export interface Expense {
+  id:          string;
+  category:    ExpenseCategory;
+  description: string;
+  amount:      string | number;
+  date:        string;
+  note?:       string | null;
+  createdAt:   string;
+}
+
+export interface CreateExpenseDto {
+  category:    ExpenseCategory;
+  description: string;
+  amount:      number;
+  date:        string;
+  note?:       string;
+}
+
+export interface PnlSummary {
+  period:      { from: string; to: string };
+  revenue:     { amount: number; orders: number };
+  cogs:        { amount: number };
+  grossProfit: { amount: number; margin: number };
+  expenses:    { total: number; byCategory: { category: ExpenseCategory; amount: number }[] };
+  netProfit:   { amount: number; margin: number };
+}
+
+export const getExpenses = (params?: { from?: string; to?: string }) =>
+  api.get<Expense[]>('/expenses', { params }).then((r) => r.data);
+
+export const createExpense = (dto: CreateExpenseDto) =>
+  api.post<Expense>('/expenses', dto).then((r) => r.data);
+
+export const deleteExpense = (id: string) => api.delete(`/expenses/${id}`);
+
+export const getPnlSummary = (params?: { from?: string; to?: string }) =>
+  api.get<PnlSummary>('/expenses/summary', { params }).then((r) => r.data);
+
 // ─── Dashboard ────────────────────────────────────────────────────────────────
 
 export interface DashboardData {
