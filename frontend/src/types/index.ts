@@ -73,8 +73,15 @@ export type OrderItemMeta = TintMeta | AirConMeta | GlassMeta | SoundMeta;
 
 export interface Customer {
   id: string;
+  customerCode?: string;
+  customerType?: string;
   name: string | null;
+  taxId?: string | null;
   phone: string | null;
+  email?: string | null;
+  billingAddress?: string | null;
+  taxAddress?: string | null;
+  taxBranchCode?: string | null;
   createdAt: string;
   vehicles?: Vehicle[];
 }
@@ -82,11 +89,30 @@ export interface Customer {
 export interface Vehicle {
   id: string;
   licensePlate: string;
+  province?: string;
   brand: string | null;
   model: string | null;
+  modelYear?: number | null;
   customerId: string | null;
-  customer?: Customer | null;
-  orders?: Order[];
+  customer?: (Pick<Customer, 'id' | 'customerCode' | 'name' | 'phone'> & { createdAt?: string }) | null;
+  orders?: VehicleHistoryOrder[];
+}
+
+export interface VehicleHistoryOrder {
+  id: string;
+  orderNumber: string;
+  status: OrderStatus;
+  totalAmount: string;
+  dueDate: string | null;
+  createdAt: string;
+  orderItems: Array<{
+    id: string;
+    customLabel: string | null;
+    quantity: string;
+    unitPrice: string;
+    subtotalPrice: string;
+    product: { name: string } | null;
+  }>;
 }
 
 export interface Technician {
@@ -157,12 +183,21 @@ export interface CreateCustomerDto {
   phone?: string;
 }
 
+export interface UpdateCustomerDto {
+  name?: string;
+  phone?: string;
+}
+
 export interface CreateVehicleDto {
   licensePlate: string;
+  province?: string;
   brand?: string;
   model?: string;
   customerId?: string;
+  modelYear?: number;
 }
+
+export type UpdateVehicleDto = CreateVehicleDto;
 
 export interface CreateProductDto {
   sku: string;

@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import axios from 'axios';
 import { toast } from 'sonner';
+import { assertLegacyHttpAllowed } from '@/lib/api';
 import type { Order } from '@/types';
 
 /**
@@ -35,13 +36,15 @@ function buildPayload(order: Order): PrintReceiptPayload {
 
 export function usePrinter() {
   const mutation = useMutation({
-    mutationFn: (order: Order) =>
-      axios
+    mutationFn: (order: Order) => {
+      assertLegacyHttpAllowed('POST', '/api/hardware/print');
+      return axios
         .post<{ success: boolean }>(
           `${PRINT_SERVER_BASE}/api/hardware/print`,
           buildPayload(order),
         )
-        .then((r) => r.data),
+        .then((r) => r.data);
+    },
     onSuccess: () => {
       toast.success('ส่งงานพิมพ์สำเร็จ');
     },

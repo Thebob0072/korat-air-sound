@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { devtools, persist } from 'zustand/middleware';
+import { createJSONStorage, devtools, persist } from 'zustand/middleware';
 import type { Product, Vehicle, OrderItemMeta } from '@/types';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -233,6 +233,7 @@ export const usePOSCartStore = create<CartState>()(
       {
         name: 'korat-pos-v1',
         partialize: (s) => ({ bills: s.bills, activeBillId: s.activeBillId }),
+        storage: createJSONStorage(() => window.localStorage),
       },
     ),
     { name: 'pos-cart', enabled: import.meta.env.MODE !== 'test' },
