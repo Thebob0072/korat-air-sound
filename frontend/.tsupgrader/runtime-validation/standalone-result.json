@@ -1,0 +1,188 @@
+{
+  "planHash": "431835e313eed99c11dc498be6f0934b970b0df2d91e84fc3e7a88f5d4c3e2ca",
+  "phase": "standalone",
+  "recordedAtUtc": "2026-12-18T05:50:41.2938798Z",
+  "retryCount": 0,
+  "resetBaseline": false,
+  "complete": true,
+  "result": {
+    "setupSucceeded": true,
+    "setupDurationMs": 45008,
+    "setupFailureOutput": null,
+    "assertions": [
+      {
+        "name": "frontend-build",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": false,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 2,
+        "outputSample": "\r\n\u003E korat-air-sound-frontend@1.0.0 build\r\n\u003E tsc \u0026\u0026 vite build\r\n\r\nsrc/pages/CustomersPage.tsx(316,36): error TS2339: Property \u0027error\u0027 does not exist on type \u0027never\u0027.\r\n",
+        "durationMs": 13800
+      },
+      {
+        "name": "frontend-tests-pass",
+        "kind": "process",
+        "verificationMethod": "test-results",
+        "passed": false,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 1,
+        "outputSample": "\u001B[33mThe CJS build of Vite\u0027s Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.\u001B[39m\r\n\r\n\u001B[7m\u001B[1m\u001B[36m RUN \u001B[39m\u001B[22m\u001B[27m \u001B[36mv1.6.1\u001B[39m \u001B[90mD:/workcode/korat-air-sound/frontend\u001B[39m\r\n\r\n(node:35708) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///D:/workcode/korat-air-sound/frontend/postcss.config.js is not specified and it doesn\u0027t parse as CommonJS.\r\nReparsing as ES module because module syntax was detected. This incurs a performance overhead.\r\nTo eliminate this warning, add \u0022type\u0022: \u0022module\u0022 to D:\\workcode\\korat-air-sound\\frontend\\package.json.\r\n(Use \u0060node --trace-warnings ...\u0060 to show where the warning was created)\r\n \u001B[32m\u2713\u001B[39m src/store/POSCartStore.test.ts \u001B[2m (\u001B[22m\u001B[2m28 tests\u001B[22m\u001B[2m)\u001B[22m\u001B[90m 19\u001B[2mms\u001B[22m\u001B[39m\r\n\u001B[90mstderr\u001B[2m | src/pages/POSDashboard.test.tsx\u001B[2m \u003E \u001B[22m\u001B[2mPOSDashboard\u001B[2m \u003E \u001B[22m\u001B[2msearch input\u001B[2m \u003E \u001B[22m\u001B[2mauto-focuses the search input on mount\u001B[22m\u001B[39m\r\n\u26A0\uFE0F React Router Future Flag Warning: React Router will begin wrapping state updates in \u0060React.startTransition\u0060 in v7. You can use the \u0060v7_startTransition\u0060 future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.\r\n\u26A0\uFE0F React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the \u0060v7_relativeSplatPath\u0060 future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.\r\n\r\n\u001B[90mstderr\u001B[2m | src/components/CheckoutModal.test.tsx\u001B[2m \u003E \u001B[22m\u001B[2mCheckoutModal\u001B[2m \u003E \u001B[22m\u001B[2mvisibility\u001B[2m \u003E \u001B[22m\u001B[2mrenders content when open=true\u001B[22m\u001B[39m\r\n\u26A0\uFE0F React Router Future Flag Warning: React Router will begin wrapping state updates in \u0060React.startTransition\u0060 in v7. You can use the \u0060v7_startTransition\u0060 future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.\r\n\u26A0\uFE0F React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the \u0060v7_relativeSplatPath\u0060 future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.\r\n\r\n\u001B[90mstderr\u001B[2m | src/pages/POSDashboard.test.tsx\u001B[2m \u003E \u001B[22m\u001B[2mPOSDashboard\u001B[2m \u003E \u001B[22m\u001B[2msearch input\u001B[2m \u003E \u001B[22m\u001B[2mcalls searchVehicles with the typed query on Enter keypress\u001B[22m\u001B[39m\r\nWarning: An update to POSDashboard inside a test was not wrapped in act(...).\r\n\r\nWhen testing, code that causes React state updates should be wrapped into act(...):\r\n\r\nact(() =\u003E {\r\n  /* fire events that update state */\r\n});\r\n/* assert on the output */\r\n\r\nThis ensures that you\u0027re testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act\r\n    at POSDashboard (D:\\workcode\\korat-air-sound\\frontend\\src\\pages\\POSDashboard.tsx:44:49)\r\n    at Router (D:\\workcode\\korat-air-sound\\frontend\\node_modules\\react-router\\dist\\umd\\react-router.development.js:1203:17)\r\n    at MemoryRouter (D:\\workcode\\korat-air-sound\\frontend\\node_modules\\react-router\\dist\\umd\\react-router.development.js:1097:7)\r\n    at BusinessProvider (D:\\workcode\\korat-air-sound\\frontend\\src\\context\\BusinessContext.tsx:8:29)\r\n    at QueryClientProvider (file:///D:/workcode/korat-air-sound/frontend/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js:20:3)\r\nWarning: An update to POSDashboard inside a test was not wrapped in act(...).\r\n\r\nWhen testing, code that causes React state updates should be wrapped into act(...):\r\n\r\nact(() =\u003E {\r\n  /* fire events that update state */\r\n});\r\n/* assert on the output */\r\n\r\nThis ensures that you\u0027re testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act\r\n    at POSDashboard (D:\\workcode\\korat-air-sound\\frontend\\src\\pages\\POSDashboard.tsx:44:49)\r\n    at Router (D:\\workcode\\korat-air-sound\\frontend\\node_modules\\react-router\\dist\\umd\\react-router.development.js:1203:17)\r\n    at MemoryRouter (D:\\workcode\\korat-air-sound\\fronte\n\u2026[truncated]",
+        "durationMs": 8004,
+        "testResults": {
+          "testFramework": "vitest",
+          "runnerDetectedFrom": "package_json",
+          "testsTotal": 77,
+          "testsPassed": 75,
+          "testsFailed": 2,
+          "testsSkipped": 0,
+          "parseFailed": false
+        }
+      },
+      {
+        "name": "landing-page-http-200",
+        "kind": "http-probe",
+        "verificationMethod": "http-status",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": null,
+        "outputSample": "HTTP 200\n\u003C!doctype html\u003E\r\n\u003Chtml lang=\u0022th\u0022\u003E\r\n  \u003Chead\u003E\n    \u003Cscript type=\u0022module\u0022\u003Eimport { injectIntoGlobalHook } from \u0022/@react-refresh\u0022;\ninjectIntoGlobalHook(window);\nwindow.$RefreshReg$ = () =\u003E {};\nwindow.$RefreshSig$ = () =\u003E (type) =\u003E type;\u003C/script\u003E\n\n    \u003Cscript type=\u0022module\u0022 src=\u0022/@vite/client\u0022\u003E\u003C/script\u003E\n\r\n    \u003Cmeta charset=\u0022UTF-8\u0022 /\u003E\r\n    \u003Cmeta name=\u0022viewport\u0022 content=\u0022width=device-width, initial-scale=1.0\u0022 /\u003E\r\n    \u003Clink rel=\u0022icon\u0022 type=\u0022image/svg\u002Bxml\u0022 href=\u0022/favicon.svg\u0022 /\u003E\r\n    \u003Ctitle\u003EKorat Air \u0026amp; Sound \u2014 \u0E23\u0E30\u0E1A\u0E1A\u0E08\u0E31\u0E14\u0E01\u0E32\u0E23\u0E23\u0E49\u0E32\u0E19\u003C/title\u003E\r\n    \u003Clink rel=\u0022preconnect\u0022 href=\u0022https://fonts.googleapis.com\u0022 /\u003E\r\n    \u003Clink rel=\u0022preconnect\u0022 href=\u0022https://fonts.gstatic.com\u0022 crossorigin /\u003E\r\n    \u003Clink href=\u0022https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800\u0026family=Inter:wght@400;500;600;700;800;900\u0026family=IBM\u002BPlex\u002BMono:wght@400;500;600;700\u0026display=swap\u0022 rel=\u0022stylesheet\u0022 /\u003E\r\n  \u003C/head\u003E\r\n  \u003Cbody\u003E\r\n    \u003Cdiv id=\u0022root\u0022\u003E\u003C/div\u003E\r\n    \u003Cscript type=\u0022module\u0022 src=\u0022/src/main.tsx\u0022\u003E\u003C/script\u003E\r\n  \u003C/body\u003E\r\n\u003C/html\u003E\r\n",
+        "durationMs": 12
+      }
+    ],
+    "executions": [
+      {
+        "source": "setup[0]",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "args": [
+          "ci"
+        ],
+        "cwd": "D:\\workcode\\korat-air-sound\\frontend",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32",
+        "nodeExecutable": "C:\\Program Files\\nodejs\\node.exe",
+        "nodeVersion": "v20.20.2",
+        "packageManager": "npm",
+        "packageManagerExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "packageManagerVersion": "10.8.2",
+        "cleanup": {
+          "RootProcessId": 37996,
+          "Completed": true,
+          "ProcessesObserved": 11,
+          "ProcessesTerminated": 1,
+          "Failure": null
+        }
+      },
+      {
+        "source": "devServer",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "args": [
+          "run",
+          "dev",
+          "--",
+          "--host",
+          "127.0.0.1"
+        ],
+        "cwd": "D:\\workcode\\korat-air-sound\\frontend",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32",
+        "nodeExecutable": "C:\\Program Files\\nodejs\\node.exe",
+        "nodeVersion": "v20.20.2",
+        "packageManager": "npm",
+        "packageManagerExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "packageManagerVersion": "10.8.2",
+        "cleanup": {
+          "RootProcessId": 38120,
+          "Completed": true,
+          "ProcessesObserved": 12,
+          "ProcessesTerminated": 6,
+          "Failure": null
+        }
+      },
+      {
+        "source": "frontend-build",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "args": [
+          "run",
+          "build"
+        ],
+        "cwd": "D:\\workcode\\korat-air-sound\\frontend",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32",
+        "nodeExecutable": "C:\\Program Files\\nodejs\\node.exe",
+        "nodeVersion": "v20.20.2",
+        "packageManager": "npm",
+        "packageManagerExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "packageManagerVersion": "10.8.2",
+        "cleanup": {
+          "RootProcessId": 33964,
+          "Completed": true,
+          "ProcessesObserved": 7,
+          "ProcessesTerminated": 1,
+          "Failure": null
+        }
+      },
+      {
+        "source": "frontend-tests-pass",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "args": [
+          "exec",
+          "vitest",
+          "run"
+        ],
+        "cwd": "D:\\workcode\\korat-air-sound\\frontend",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32",
+        "nodeExecutable": "C:\\Program Files\\nodejs\\node.exe",
+        "nodeVersion": "v20.20.2",
+        "packageManager": "npm",
+        "packageManagerExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "packageManagerVersion": "10.8.2",
+        "cleanup": {
+          "RootProcessId": 35852,
+          "Completed": true,
+          "ProcessesObserved": 12,
+          "ProcessesTerminated": 1,
+          "Failure": null
+        }
+      },
+      {
+        "source": "landing-page-http-200",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "args": [
+          "run",
+          "dev",
+          "--",
+          "--host",
+          "127.0.0.1"
+        ],
+        "cwd": "D:\\workcode\\korat-air-sound\\frontend",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32",
+        "nodeExecutable": "C:\\Program Files\\nodejs\\node.exe",
+        "nodeVersion": "v20.20.2",
+        "packageManager": "npm",
+        "packageManagerExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "packageManagerVersion": "10.8.2",
+        "cleanup": {
+          "RootProcessId": 39672,
+          "Completed": true,
+          "ProcessesObserved": 2,
+          "ProcessesTerminated": 1,
+          "Failure": null
+        }
+      }
+    ]
+  }
+}

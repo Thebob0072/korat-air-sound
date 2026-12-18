@@ -12,12 +12,12 @@ export default function PinPage() {
   const { selected } = useBusiness();
 
   const to      = params.get('to') ?? '/';
-  const isSetup = params.get('setup') === '1';
 
   const businessId   = selected?.id ?? '';
   const businessName = selected?.name ?? '';
 
   const pinExists = hasPin(businessId);
+  const isSetup = params.get('setup') === '1' && !pinExists;
   const initialPhase: Phase = isSetup || !pinExists ? 'creating' : 'enter';
 
   const [digits,  setDigits]  = useState<string[]>([]);

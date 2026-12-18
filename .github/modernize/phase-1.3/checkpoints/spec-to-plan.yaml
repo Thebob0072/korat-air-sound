@@ -1,0 +1,370 @@
+metadata:
+  generated: "2026-12-18"
+  source_spec: "phase-1.3-feature-specification.md"
+  target_plan: "phase-1.3-implementation-plan.md"
+
+summary:
+  total_requirements: 43
+  covered_requirements: 43
+  missing_requirements: 0
+  coverage_percentage: 100.0
+
+requirements:
+  - req_id: "REQ-001"
+    req_description: "Single-business context"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-1"
+      phase_name: "Foundational gates"
+      items: [{ item_id: "1.3", description: "Enforce desktop/offline boundary" }]
+  - req_id: "REQ-002"
+    req_description: "Multiple local accounts"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-2"
+      phase_name: "Local authentication and Rust RBAC"
+      items: [{ item_id: "2.1", description: "Implement local credential and account lifecycle" }]
+  - req_id: "REQ-003"
+    req_description: "Argon2id password verification"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-2"
+      phase_name: "Local authentication and Rust RBAC"
+      items: [{ item_id: "2.1", description: "Implement local credential and account lifecycle" }]
+  - req_id: "REQ-004"
+    req_description: "Safe initial Admin bootstrap"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-2"
+      phase_name: "Local authentication and Rust RBAC"
+      items: [{ item_id: "2.1", description: "Implement local credential and account lifecycle" }]
+  - req_id: "REQ-005"
+    req_description: "Last-Admin protection and audit"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-2"
+      phase_name: "Local authentication and Rust RBAC"
+      items: [{ item_id: "2.1", description: "Implement local credential and account lifecycle" }]
+  - req_id: "REQ-006"
+    req_description: "Recovery Key restricted to healthy-database recovery"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-2"
+      phase_name: "Local authentication and Rust RBAC"
+      items:
+        - { item_id: "2.1", description: "Implement local credential and account lifecycle" }
+        - { item_id: "3.3", description: "Implement controlled offline emergency restore" }
+  - req_id: "REQ-007"
+    req_description: "Admin-only normal restore"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-3"
+      phase_name: "Backup, restore, and emergency recovery"
+      items: [{ item_id: "3.2", description: "Implement staged normal restore" }]
+  - req_id: "REQ-008"
+    req_description: "Rust-side authorization for protected commands"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-1"
+      phase_name: "Foundational gates"
+      items:
+        - { item_id: "1.1", description: "Approve command-level permission matrix" }
+        - { item_id: "2.2", description: "Apply approved Rust-side permissions" }
+  - req_id: "REQ-009"
+    req_description: "No unapproved grants or implicit OWNER grants"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-1"
+      phase_name: "Foundational gates"
+      items:
+        - { item_id: "1.1", description: "Approve command-level permission matrix" }
+        - { item_id: "2.2", description: "Apply approved Rust-side permissions" }
+  - req_id: "REQ-010"
+    req_description: "Customer management and phone uniqueness"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-4"
+      phase_name: "Master data and product foundation"
+      items:
+        - { item_id: "4.1", description: "Design and add versioned Option C schema" }
+        - { item_id: "4.2", description: "Complete customer and vehicle local workflows" }
+  - req_id: "REQ-011"
+    req_description: "Vehicle workflows with optional customer"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-4"
+      phase_name: "Master data and product foundation"
+      items:
+        - { item_id: "4.1", description: "Design and add versioned Option C schema" }
+        - { item_id: "4.2", description: "Complete customer and vehicle local workflows" }
+  - req_id: "REQ-012"
+    req_description: "Normalized plate uniqueness and duplicate reporting"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-4"
+      phase_name: "Master data and product foundation"
+      items:
+        - { item_id: "4.1", description: "Design and add versioned Option C schema" }
+        - { item_id: "4.2", description: "Complete customer and vehicle local workflows" }
+  - req_id: "REQ-013"
+    req_description: "Product management"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-4"
+      phase_name: "Master data and product foundation"
+      items:
+        - { item_id: "4.1", description: "Design and add versioned Option C schema" }
+        - { item_id: "4.3", description: "Complete products and ledger-derived availability" }
+  - req_id: "REQ-014"
+    req_description: "Ledger-derived stock balance"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-5"
+      phase_name: "Inventory ledger"
+      items:
+        - { item_id: "4.3", description: "Complete products and ledger-derived availability" }
+        - { item_id: "5.1", description: "Implement movement repository and invariants" }
+  - req_id: "REQ-015"
+    req_description: "Immutable posted movements"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-5"
+      phase_name: "Inventory ledger"
+      items: [{ item_id: "5.1", description: "Implement movement repository and invariants" }]
+  - req_id: "REQ-016"
+    req_description: "Aggregate stock preflight and all-or-none issue"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-5"
+      phase_name: "Inventory ledger"
+      items: [{ item_id: "5.2", description: "Implement atomic stock issue, return, and reversal flows" }]
+  - req_id: "REQ-017"
+    req_description: "Canonical movement source and idempotency"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-5"
+      phase_name: "Inventory ledger"
+      items:
+        - { item_id: "5.1", description: "Implement movement repository and invariants" }
+        - { item_id: "5.2", description: "Implement atomic stock issue, return, and reversal flows" }
+  - req_id: "REQ-018"
+    req_description: "Order is canonical sales aggregate"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-4"
+      phase_name: "Master data and product foundation"
+      items:
+        - { item_id: "4.1", description: "Design and add versioned Option C schema" }
+        - { item_id: "6.1", description: "Implement Order/Repair repositories and contracts" }
+  - req_id: "REQ-019"
+    req_description: "Order–Repair cardinality"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-6"
+      phase_name: "Order, Repair, POS, and payment state"
+      items:
+        - { item_id: "4.1", description: "Design and add versioned Option C schema" }
+        - { item_id: "6.1", description: "Implement Order/Repair repositories and contracts" }
+  - req_id: "REQ-020"
+    req_description: "Separate billable and non-billed Repair details"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-6"
+      phase_name: "Order, Repair, POS, and payment state"
+      items: [{ item_id: "6.1", description: "Implement Order/Repair repositories and contracts" }]
+  - req_id: "REQ-021"
+    req_description: "Pricing, discount, and no implicit VAT"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-6"
+      phase_name: "Order, Repair, POS, and payment state"
+      items: [{ item_id: "6.2", description: "Implement calculation, discount, and money rules" }]
+  - req_id: "REQ-022"
+    req_description: "Integer satang and fixed-precision quantity"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-6"
+      phase_name: "Order, Repair, POS, and payment state"
+      items:
+        - { item_id: "4.1", description: "Design and add versioned Option C schema" }
+        - { item_id: "6.2", description: "Implement calculation, discount, and money rules" }
+  - req_id: "REQ-023"
+    req_description: "Approved Order transition graph"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-6"
+      phase_name: "Order, Repair, POS, and payment state"
+      items: [{ item_id: "6.3", description: "Implement status machine and state-only payment" }]
+  - req_id: "REQ-024"
+    req_description: "Order-mode stock issue triggers"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-6"
+      phase_name: "Order, Repair, POS, and payment state"
+      items:
+        - { item_id: "5.2", description: "Implement atomic stock issue, return, and reversal flows" }
+        - { item_id: "6.3", description: "Implement status machine and state-only payment" }
+  - req_id: "REQ-025"
+    req_description: "Lock edits after issue and reverse exact movements"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-6"
+      phase_name: "Order, Repair, POS, and payment state"
+      items:
+        - { item_id: "5.2", description: "Implement atomic stock issue, return, and reversal flows" }
+        - { item_id: "6.3", description: "Implement status machine and state-only payment" }
+  - req_id: "REQ-026"
+    req_description: "Reject empty mark-paid; Paid is state only"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-6"
+      phase_name: "Order, Repair, POS, and payment state"
+      items: [{ item_id: "6.3", description: "Implement status machine and state-only payment" }]
+  - req_id: "REQ-027"
+    req_description: "No fabricated Invoice or payment records"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-6"
+      phase_name: "Order, Repair, POS, and payment state"
+      items: [{ item_id: "6.3", description: "Implement status machine and state-only payment" }]
+  - req_id: "REQ-028"
+    req_description: "Local expense workflows"
+    priority: "P2"
+    plan_mapping:
+      phase: "Phase-7"
+      phase_name: "Expenses, reports, and dashboard"
+      items: [{ item_id: "7.1", description: "Implement local expense workflows" }]
+  - req_id: "REQ-029"
+    req_description: "Reports and Dashboard formulas"
+    priority: "P2"
+    plan_mapping:
+      phase: "Phase-7"
+      phase_name: "Expenses, reports, and dashboard"
+      items: [{ item_id: "7.2", description: "Implement local reports and dashboard" }]
+  - req_id: "REQ-030"
+    req_description: "WAL-safe backup and validation"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-3"
+      phase_name: "Backup, restore, and emergency recovery"
+      items: [{ item_id: "3.1", description: "Implement WAL-safe backup and validation" }]
+  - req_id: "REQ-031"
+    req_description: "Staged restore and rollback"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-3"
+      phase_name: "Backup, restore, and emergency recovery"
+      items: [{ item_id: "3.2", description: "Implement Admin-only staged normal restore" }]
+  - req_id: "REQ-032"
+    req_description: "Controlled Emergency Restore"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-3"
+      phase_name: "Backup, restore, and emergency recovery"
+      items: [{ item_id: "3.3", description: "Implement controlled offline emergency restore" }]
+  - req_id: "REQ-033"
+    req_description: "Restore authentication state and audit"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-3"
+      phase_name: "Backup, restore, and emergency recovery"
+      items: [{ item_id: "3.3", description: "Implement controlled offline emergency restore" }]
+  - req_id: "REQ-034"
+    req_description: "Six Development-clone restore cases"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-3"
+      phase_name: "Backup, restore, and emergency recovery"
+      items:
+        - { item_id: "3.4", description: "Verify restore acceptance scenarios on a Development clone" }
+        - { item_id: "10.1", description: "Verify P1 journeys and release evidence" }
+  - req_id: "REQ-035"
+    req_description: "No HTTP dependency or fallback in desktop"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-8"
+      phase_name: "Offline operation and local printing"
+      items:
+        - { item_id: "1.3", description: "Enforce desktop/offline boundary" }
+        - { item_id: "8.1", description: "Remove HTTP dependencies from desktop workflows" }
+  - req_id: "REQ-036"
+    req_description: "Local Windows printing"
+    priority: "P2"
+    plan_mapping:
+      phase: "Phase-8"
+      phase_name: "Offline operation and local printing"
+      items: [{ item_id: "8.2", description: "Implement local Windows receipt printing" }]
+  - req_id: "REQ-037"
+    req_description: "Preserve and reconcile source data"
+    priority: "P2"
+    plan_mapping:
+      phase: "Phase-9"
+      phase_name: "Development data migration and reconciliation"
+      items: [{ item_id: "9.1", description: "Rehearse mappings and reconciliation on Development clone" }]
+  - req_id: "REQ-038"
+    req_description: "Source identity and reconciliation totals"
+    priority: "P2"
+    plan_mapping:
+      phase: "Phase-9"
+      phase_name: "Development data migration and reconciliation"
+      items: [{ item_id: "9.1", description: "Rehearse mappings and reconciliation on Development clone" }]
+  - req_id: "REQ-039"
+    req_description: "Zero unauthorized writes"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-10"
+      phase_name: "Windows acceptance and release gates"
+      items:
+        - { item_id: "1.1", description: "Approve command-level permission matrix" }
+        - { item_id: "2.2", description: "Apply approved Rust-side permissions" }
+        - { item_id: "10.1", description: "Verify P1 journeys and release evidence" }
+  - req_id: "REQ-040"
+    req_description: "Atomic failure behavior"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-10"
+      phase_name: "Windows acceptance and release gates"
+      items:
+        - { item_id: "3.2", description: "Implement Admin-only staged normal restore" }
+        - { item_id: "5.2", description: "Implement atomic stock issue, return, and reversal flows" }
+        - { item_id: "10.1", description: "Verify P1 journeys and release evidence" }
+  - req_id: "REQ-041"
+    req_description: "Network-independent local workflows"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-8"
+      phase_name: "Offline operation and local printing"
+      items:
+        - { item_id: "1.3", description: "Enforce desktop/offline boundary" }
+        - { item_id: "8.1", description: "Remove HTTP dependencies from desktop workflows" }
+  - req_id: "REQ-042"
+    req_description: "Reproducible Development-clone evidence"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-10"
+      phase_name: "Windows acceptance and release gates"
+      items:
+        - { item_id: "1.2", description: "Establish safe validation and test infrastructure" }
+        - { item_id: "3.4", description: "Verify restore acceptance scenarios on a Development clone" }
+        - { item_id: "9.1", description: "Rehearse mappings and reconciliation on Development clone" }
+  - req_id: "REQ-043"
+    req_description: "Legacy and Production release gates"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-10"
+      phase_name: "Windows acceptance and release gates"
+      items:
+        - { item_id: "1.1", description: "Approve command-level permission matrix" }
+        - { item_id: "9.1", description: "Rehearse mappings and reconciliation on Development clone" }
+        - { item_id: "10.1", description: "Verify P1 journeys and release evidence" }
+
+missing_requirements: []
+orphan_plan_items: []
+
+validation:
+  passed: true
+  errors: []
+  warnings:
+    - "Draft for Owner Review; implementation must wait for specification/plan approval."
+    - "D14 command-level permission codes and grants remain pending."
+    - "Legacy/Production action scope remains unspecified."

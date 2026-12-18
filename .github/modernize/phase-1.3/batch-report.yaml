@@ -1,0 +1,578 @@
+batch_id: "B01"
+completed_tasks: ["T001", "T002", "T003", "T004", "T005", "T006", "T007", "T008", "T010", "T011"]
+blocked_tasks: []
+environment:
+  node: "AVAILABLE — Node.js 26.15.1; npm available at C:\\Program Files\\nodejs\\npm.cmd"
+  rust: "AVAILABLE — rustc 1.100.1, stable-x86_64-pc-windows-msvc"
+  database_access: "No real, Development-clone, Legacy, or Production database access; tests used isolated temporary SQLite files only"
+  tauri_ui: "NOT STARTED"
+files_changed:
+  T002:
+    - file: ".gitignore"
+      change_type: "modified"
+      description: "Added Rust target build output to ignored artifacts."
+    - file: "frontend/package.json"
+      change_type: "modified"
+      description: "Added the canonical Vitest test script."
+    - file: "frontend/vite.config.ts"
+      change_type: "modified"
+      description: "Configured a stable jsdom origin for localStorage-dependent frontend tests."
+    - file: "frontend/src/test/setup.ts"
+      change_type: "modified"
+      description: "Added an isolated in-memory localStorage implementation for tests."
+    - file: "frontend/src/store/POSCartStore.ts"
+      change_type: "modified"
+      description: "Uses the browser window's localStorage explicitly for Zustand persistence."
+    - file: "frontend/src-tauri/src/database.rs"
+      change_type: "modified"
+      description: "Added reusable isolated temporary-file SQLite test setup that refuses KAS_TAURI_DEV_DB overrides."
+    - file: "frontend/src-tauri/src/auth.rs"
+      change_type: "modified"
+      description: "Moved auth database tests to the shared isolated temporary-file helper."
+    - file: "frontend/src-tauri/src/backup.rs"
+      change_type: "modified"
+      description: "Moved backup fixture directories to the shared isolated temporary-file helper."
+  T003:
+    - file: "frontend/src/lib/api.ts"
+      change_type: "modified"
+      description: "Added a fail-closed Tauri HTTP request boundary while retaining web-preview HTTP and existing local command branches."
+    - file: "frontend/src/hooks/usePrinter.ts"
+      change_type: "modified"
+      description: "Blocked the separate Legacy HTTP print-server hook in Tauri."
+    - file: "frontend/src/lib/api.test.ts"
+      change_type: "created"
+      description: "Added focused tests for desktop HTTP blocking and web-runtime classification."
+    - file: "phase-1.3-implementation-task-breakdown.md"
+      change_type: "modified"
+      description: "Recorded T003 completion and classified all 32 audited Express routes with their frontend callers and Tauri dispositions."
+  T004:
+    - file: "frontend/src-tauri/src/auth.rs"
+      change_type: "modified"
+      description: "Added isolated regression tests for bootstrap validation, invalid/inactive login, and logout session invalidation."
+    - file: "phase-1.3-implementation-task-breakdown.md"
+      change_type: "modified"
+      description: "Recorded T004 completion and its Rust auth verification evidence."
+  T001:
+    - file: "phase-1.3-command-permission-matrix.md"
+      change_type: "created"
+      description: "Mapped every current and planned protected command to an approved permission code, role grant, and Rust guard."
+    - file: "phase-1.2c-owner-decision-record.md"
+      change_type: "modified"
+      description: "Recorded D14 owner approval and linked the command-level mapping."
+    - file: "phase-1.2c-owner-decision-proposals.md"
+      change_type: "modified"
+      description: "Updated D14 from proposal-only to owner-approved capability matrix."
+    - file: "phase-1.3-feature-specification.md"
+      change_type: "modified"
+      description: "Recorded D14 approval and matrix reference."
+    - file: "phase-1.3-implementation-plan.md"
+      change_type: "modified"
+      description: "Updated the D14 gate and mapped-matrix references."
+    - file: "phase-1.3-implementation-task-breakdown.md"
+      change_type: "modified"
+      description: "Marked T001 complete and linked the approved matrix."
+  T005:
+    - file: "frontend/src-tauri/src/lib.rs"
+      change_type: "modified"
+      description: "Added the approved backup.restore permission guard while retaining the ADMIN-role-only restore restriction."
+    - file: "frontend/src-tauri/src/auth.rs"
+      change_type: "modified"
+      description: "Added a combined ADMIN-plus-backup.restore guard and role-grant/denied-write tests."
+    - file: "frontend/src-tauri/src/database.rs"
+      change_type: "modified"
+      description: "Verified migration preserves an existing OWNER permission and adds no D14 grants to OWNER."
+    - file: "phase-1.3-implementation-task-breakdown.md"
+      change_type: "modified"
+      description: "Recorded T005 implementation and Rust authorization evidence."
+  T006:
+    - file: "frontend/src-tauri/src/backup.rs"
+      change_type: "modified"
+      description: "Added package-integrity regression tests for manifest/database hashes, schema version, and foreign-key validation."
+    - file: "phase-1.3-implementation-task-breakdown.md"
+      change_type: "modified"
+      description: "Recorded T006 completion and its backup validation evidence."
+  T007:
+    - file: "frontend/src-tauri/src/lib.rs"
+      change_type: "modified"
+      description: "Enforces ADMIN and backup.restore for normal restore."
+    - file: "frontend/src-tauri/src/auth.rs"
+      change_type: "modified"
+      description: "Provides the combined role/permission restore guard and allowed/denied role coverage."
+    - file: "frontend/src-tauri/src/backup.rs"
+      change_type: "modified"
+      description: "Covers staged replacement, safety snapshot, audit retention, and rollback."
+    - file: "phase-1.3-implementation-task-breakdown.md"
+      change_type: "modified"
+      description: "Recorded T007 completion and Rust acceptance evidence."
+  T008:
+    - file: "frontend/src-tauri/src/lib.rs"
+      change_type: "modified"
+      description: "Extracted testable Windows-admin and database-state policy gates."
+    - file: "frontend/src-tauri/src/backup.rs"
+      change_type: "modified"
+      description: "Added emergency restore sidecar completion-audit assertions."
+    - file: "phase-1.3-implementation-task-breakdown.md"
+      change_type: "modified"
+      description: "Recorded T008 evidence and the separate T009 UI acceptance gate."
+    - file: ".github/modernize/phase-1.3/checkpoints/tasks-to-impl.yaml"
+      change_type: "modified"
+      description: "Reconciled completed/pending counts and traceability through T008."
+  T010:
+    - file: "frontend/src-tauri/migrations/003_business_domain_parity.sql"
+      change_type: "created"
+      description: "Adds the approved Option C schema, fixed-point core inventory quantities, normalized duplicate reporting/write guards, and D14 permission grants."
+    - file: "frontend/src-tauri/src/database.rs"
+      change_type: "modified"
+      description: "Applies migration 003 transactionally, validates old quantities before conversion, and tests preservation/rollback."
+    - file: "frontend/src-tauri/src/backup.rs"
+      change_type: "modified"
+      description: "Updates backup schema validation and required tables to version 3."
+    - file: "frontend/src-tauri/src/auth.rs"
+      change_type: "modified"
+      description: "Tests approved ADMIN/MANAGER/EMPLOYEE business permission grants and denials."
+    - file: "phase-1.2c-owner-decision-record.md"
+      change_type: "modified"
+      description: "Records owner-confirmed phone and plate normalization rules."
+    - file: "phase-1.3-command-permission-matrix.md"
+      change_type: "modified"
+      description: "Records permission seeds and grant behavior in migration 003."
+    - file: "phase-1.3-implementation-task-breakdown.md"
+      change_type: "modified"
+      description: "Recorded T010 scope, completion and migration test evidence."
+    - file: ".github/modernize/phase-1.3/checkpoints/tasks-to-impl.yaml"
+      change_type: "modified"
+      description: "Reconciled status counts and REQ traceability through T010."
+  T011:
+    - file: "frontend/src-tauri/src/domains/customers.rs"
+      change_type: "created"
+      description: "Implements customer search, paginated list/statistics, detail, create/update, and audit writes."
+    - file: "frontend/src-tauri/src/domains/vehicles.rs"
+      change_type: "created"
+      description: "Implements vehicle search/detail/create/update/link and customer/order-history loading."
+    - file: "frontend/src-tauri/src/domains/mod.rs"
+      change_type: "modified"
+      description: "Defines camelCase DTOs and optional customer/vehicle input contracts."
+    - file: "frontend/src-tauri/src/lib.rs"
+      change_type: "modified"
+      description: "Registers local customer/vehicle commands and guards reads/writes with approved permissions."
+    - file: "frontend/src/lib/api.ts"
+      change_type: "modified"
+      description: "Uses local commands in Tauri for customer/vehicle list, detail, search, create, update, and linking."
+    - file: "frontend/src/types/index.ts"
+      change_type: "modified"
+      description: "Aligns customer/vehicle DTOs and order-history shape with serialized Rust contracts."
+    - file: "phase-1.3-implementation-task-breakdown.md"
+      change_type: "modified"
+      description: "Marks T011 complete with implementation and acceptance evidence."
+    - file: ".github/modernize/phase-1.3/checkpoints/tasks-to-impl.yaml"
+      change_type: "modified"
+      description: "Updates task completion counts and T011 traceability."
+    - file: ".github/modernize/phase-1.3/batch-report.yaml"
+      change_type: "modified"
+      description: "Adds T011 implementation and verification evidence."
+upstream_artifacts_consumed:
+  T002:
+    - artifact: "phase-1.3-feature-specification.md"
+      used_for: "REQ-034, REQ-039, REQ-040, REQ-042, and REQ-043 test-safety requirements."
+    - artifact: "phase-1.3-implementation-plan.md"
+      used_for: "Isolated test infrastructure and Development-clone access boundary."
+    - artifact: "phase-1.3-implementation-task-breakdown.md"
+      used_for: "T002 scope and acceptance criteria."
+    - artifact: "phase-1.2c-owner-decision-record.md"
+      used_for: "Owner authorization and restrictions on D14, UI, real database, Legacy, and Production."
+  T003:
+    - artifact: "express-to-tauri-migration-audit.md"
+      used_for: "Read-only inventory of 32 Express routes, current frontend call sites, and existing Tauri command coverage."
+    - artifact: "phase-1.3-implementation-task-breakdown.md"
+      used_for: "T003 route classification and acceptance criteria."
+    - artifact: "phase-1.2c-owner-decision-record.md"
+      used_for: "Preserved D14 command-grant gate; no new command or permission grant was introduced."
+  T004:
+    - artifact: "phase-1.3-feature-specification.md"
+      used_for: "REQ-002 through REQ-006 local authentication, bootstrap, audit, and recovery requirements."
+    - artifact: "phase-1.3-implementation-task-breakdown.md"
+      used_for: "T004 scope and acceptance criteria."
+    - artifact: "phase-1.2c-owner-decision-record.md"
+      used_for: "Preserved restrictions on Recovery Key use, restore paths, UI, and non-test databases."
+  T001:
+    - artifact: "phase-1.2c-owner-decision-proposals.md"
+      used_for: "Owner-approved D14 role capability matrix."
+    - artifact: "phase-1.2c-owner-decision-record.md"
+      used_for: "Recorded owner confirmation; `OWNER` remains unchanged."
+    - artifact: "express-to-tauri-migration-audit.md"
+      used_for: "Current registered Tauri command inventory."
+    - artifact: "phase-1.3-implementation-task-breakdown.md"
+      used_for: "Planned command inventory and T001 acceptance criteria."
+  T005:
+    - artifact: "phase-1.3-command-permission-matrix.md"
+      used_for: "Approved current command permissions and role grants."
+    - artifact: "phase-1.2c-owner-decision-record.md"
+      used_for: "D14 approval and ADMIN-only normal restore decision."
+  T006:
+    - artifact: "phase-1.3-feature-specification.md"
+      used_for: "REQ-030 WAL-safe backup, package validation, integrity and attachment requirements."
+    - artifact: "phase-1.3-implementation-plan.md"
+      used_for: "Phase 3.1 acceptance and backup schema/versioning requirements."
+    - artifact: "phase-1.3-implementation-task-breakdown.md"
+      used_for: "T006 scope and acceptance criteria."
+  T007:
+    - artifact: "phase-1.3-implementation-task-breakdown.md"
+      used_for: "T007 normal-restore scope and acceptance criteria."
+    - artifact: "phase-1.3-command-permission-matrix.md"
+      used_for: "ADMIN-only backup.restore guard."
+  T008:
+    - artifact: "phase-1.3-feature-specification.md"
+      used_for: "REQ-006, REQ-032 and REQ-033 emergency recovery and fresh-login requirements."
+    - artifact: "phase-1.3-implementation-task-breakdown.md"
+      used_for: "T008 scope and separate T009 UI acceptance boundary."
+  T010:
+    - artifact: "phase-1.2c-owner-decision-record.md"
+      used_for: "Approved Option C, D2-D15, and owner-confirmed D13 normalization semantics."
+    - artifact: "phase-1.3-command-permission-matrix.md"
+      used_for: "D14 business permission codes and ADMIN/MANAGER/EMPLOYEE grant matrix."
+    - artifact: "phase-1.3-implementation-task-breakdown.md"
+      used_for: "T010 requirements, migration acceptance and explicit no-UI/no-non-test-database boundary."
+    - artifact: "frontend/src-tauri/migrations/001_initial_schema.sql, frontend/src-tauri/migrations/002_security_data_safety.sql"
+      used_for: "Existing schema and data-preservation baseline; these migrations remain unchanged."
+  T011:
+    - artifact: "phase-1.3-implementation-task-breakdown.md"
+      used_for: "T011 scope, acceptance criteria, and requirement traceability."
+    - artifact: "backend/src/routes/customers.ts, backend/src/routes/vehicles.ts"
+      used_for: "Read-only Legacy endpoint behavior for search, listing, detail, creation, and vehicle-customer linking."
+    - artifact: "phase-1.3-command-permission-matrix.md"
+      used_for: "Approved customers.read/write and vehicles.read/write command guards."
+evidence_mapping:
+  T002:
+    - upstream: "phase-1.3-feature-specification.md#REQ-034"
+      output: "frontend/package.json, frontend/vite.config.ts, frontend/src/test/setup.ts, frontend/src/store/POSCartStore.ts"
+      evidence: "Canonical test command ran 7 files and 80 tests successfully."
+    - upstream: "phase-1.3-feature-specification.md#REQ-040, REQ-042"
+      output: "frontend/src-tauri/src/database.rs, frontend/src-tauri/src/auth.rs, frontend/src-tauri/src/backup.rs"
+      evidence: "Database, auth, and backup tests use unique temporary directories; 19 Rust tests passed."
+    - upstream: "phase-1.3-feature-specification.md#REQ-043"
+      output: "frontend/src-tauri/src/database.rs"
+      evidence: "Helper fails closed when KAS_TAURI_DEV_DB is configured; no Development clone was accessed."
+  T003:
+    - upstream: "phase-1.3-implementation-task-breakdown.md#T003"
+      output: "phase-1.3-implementation-task-breakdown.md"
+      evidence: "All 32 audited routes classified with caller/no-caller evidence and local, Legacy-only, or blocked Tauri disposition."
+    - upstream: "phase-1.3-feature-specification.md#REQ-035, REQ-041, REQ-043"
+      output: "frontend/src/lib/api.ts, frontend/src/hooks/usePrinter.ts, frontend/src/lib/api.test.ts"
+      evidence: "Tauri Axios requests and HTTP printing are rejected before network access; web-preview HTTP remains enabled; full frontend tests and build passed."
+  T004:
+    - upstream: "phase-1.3-feature-specification.md#REQ-002, REQ-003, REQ-004, REQ-005, REQ-006"
+      output: "frontend/src-tauri/src/auth.rs, frontend/src-tauri/src/lib.rs"
+      evidence: "22 isolated Rust tests passed, including validation, inactive/invalid login, session logout, Argon2id storage, one-time Recovery Key rotation, and last-active-Admin protection; restore commands remain separate and require Admin or OS-level recovery authorization."
+  T001:
+    - upstream: "phase-1.2c-owner-decision-proposals.md#D14"
+      output: "phase-1.3-command-permission-matrix.md"
+      evidence: "Current and planned command permissions are mapped to the owner-approved capability matrix; `OWNER` receives no new grant."
+  T005:
+    - upstream: "phase-1.3-command-permission-matrix.md"
+      output: "frontend/src-tauri/src/lib.rs, frontend/src-tauri/src/auth.rs, frontend/src-tauri/src/database.rs"
+      evidence: "`restore_backup` now requires ADMIN and `backup.restore`; role tests cover allowed/denied current permissions and denied user creation leaves the database unchanged; existing OWNER permission is preserved without adding matrix grants."
+  T006:
+    - upstream: "phase-1.3-feature-specification.md#REQ-030"
+      output: "frontend/src-tauri/src/backup.rs"
+      evidence: "WAL snapshot and package checks passed; malformed manifest hash, database hash, unsupported schema version, foreign-key violations, invalid/incomplete database and attachment failures are explicitly rejected."
+    - upstream: "phase-1.3-feature-specification.md#REQ-042"
+      output: "frontend/src-tauri/src/database.rs, frontend/src-tauri/src/backup.rs"
+      evidence: "All Rust tests use the shared isolated temporary-file support; no Development or Production database was accessed."
+  T007:
+    - upstream: "phase-1.3-feature-specification.md#REQ-007, REQ-031, REQ-040, REQ-042"
+      output: "frontend/src-tauri/src/lib.rs, frontend/src-tauri/src/auth.rs, frontend/src-tauri/src/backup.rs"
+      evidence: "Normal restore is ADMIN plus backup.restore guarded; success, safety snapshot, audit retention, and injected rollback scenarios passed in the Rust suite."
+  T008:
+    - upstream: "phase-1.3-feature-specification.md#REQ-006, REQ-032, REQ-033"
+      output: "frontend/src-tauri/src/lib.rs, frontend/src-tauri/src/backup.rs"
+      evidence: "Missing/Corrupt-only and Windows-admin policy tests, sidecar completion audit, corrupt DB snapshot, rollback, and fresh-login session clearing are covered; the Rust suite passed."
+  T010:
+    - upstream: "phase-1.3-feature-specification.md#REQ-010, REQ-011, REQ-012, REQ-013, REQ-018, REQ-019, REQ-020, REQ-022, REQ-038"
+      output: "frontend/src-tauri/migrations/003_business_domain_parity.sql, frontend/src-tauri/src/database.rs, frontend/src-tauri/src/backup.rs"
+      evidence: "Schema v3 adds Option C Orders/Items, status/provenance, optional Repair linkage and Vehicle customer; historical data remains preserved, core stock/repair quantities use integer hundredths, and backup validation requires the new tables."
+    - upstream: "phase-1.3-command-permission-matrix.md"
+      output: "frontend/src-tauri/migrations/003_business_domain_parity.sql, frontend/src-tauri/src/auth.rs"
+      evidence: "New business permissions are seeded per approved roles; tests prove OWNER receives no new grants."
+    - upstream: "phase-1.2c-owner-decision-record.md#D13"
+      output: "frontend/src-tauri/migrations/003_business_domain_parity.sql"
+      evidence: "Phone/plate normalization and duplicate-report views use the owner-confirmed rules; existing collisions are not merged and new conflicting writes are rejected."
+  T011:
+    - upstream: "phase-1.3-feature-specification.md#REQ-010, REQ-011, REQ-012, REQ-039"
+      output: "frontend/src-tauri/src/domains/customers.rs, frontend/src-tauri/src/domains/vehicles.rs, frontend/src-tauri/src/lib.rs"
+      evidence: "Customer/vehicle list, search, detail, create, update, and link operations are local Rust commands guarded by the approved read/write permissions. Isolated tests cover phone-only customers, optional vehicle ownership, normalized duplicate rejection, order totals/history, and audit-backed writes."
+    - upstream: "phase-1.3-feature-specification.md#REQ-010, REQ-011, REQ-012"
+      output: "frontend/src-tauri/src/domains/mod.rs, frontend/src/types/index.ts, frontend/src/lib/api.ts"
+      evidence: "Rust and TypeScript DTOs agree on camelCase and nullable customer/vehicle fields; Tauri adapters no longer make HTTP requests for covered operations."
+traceability:
+  - requirement: "REQ-034"
+    plan_item: "1.2"
+    task: "T002"
+    files:
+      - "frontend/package.json"
+      - "frontend/vite.config.ts"
+      - "frontend/src/test/setup.ts"
+      - "frontend/src/store/POSCartStore.ts"
+      - "frontend/src-tauri/src/database.rs"
+      - "frontend/src-tauri/src/auth.rs"
+      - "frontend/src-tauri/src/backup.rs"
+    status: "partial"
+  - requirement: "REQ-039"
+    plan_item: "1.2"
+    task: "T002"
+    files:
+      - "frontend/package.json"
+      - "frontend/src-tauri/src/database.rs"
+      - "frontend/src-tauri/src/auth.rs"
+      - "frontend/src-tauri/src/backup.rs"
+    status: "partial"
+  - requirement: "REQ-040"
+    plan_item: "1.2"
+    task: "T002"
+    files:
+      - "frontend/src-tauri/src/database.rs"
+      - "frontend/src-tauri/src/auth.rs"
+      - "frontend/src-tauri/src/backup.rs"
+    status: "partial"
+  - requirement: "REQ-042"
+    plan_item: "1.2"
+    task: "T002"
+    files:
+      - "frontend/src-tauri/src/database.rs"
+      - "frontend/src-tauri/src/auth.rs"
+      - "frontend/src-tauri/src/backup.rs"
+    status: "partial"
+  - requirement: "REQ-043"
+    plan_item: "1.2"
+    task: "T002"
+    files:
+      - "frontend/src-tauri/src/database.rs"
+    status: "partial"
+  - requirement: "REQ-001, REQ-035, REQ-041, REQ-043"
+    plan_item: "1.3"
+    task: "T003"
+    files:
+      - "frontend/src/lib/api.ts"
+      - "frontend/src/hooks/usePrinter.ts"
+      - "frontend/src/lib/api.test.ts"
+      - "phase-1.3-implementation-task-breakdown.md"
+    status: "partial"
+  - requirement: "REQ-002, REQ-003, REQ-004, REQ-005, REQ-006"
+    plan_item: "2.1"
+    task: "T004"
+    files:
+      - "frontend/src-tauri/src/auth.rs"
+      - "frontend/src-tauri/src/lib.rs"
+    status: "partial"
+  - requirement: "REQ-030, REQ-042"
+    plan_item: "3.1"
+    task: "T006"
+    files:
+      - "frontend/src-tauri/src/backup.rs"
+      - "frontend/src-tauri/src/database.rs"
+    status: "partial"
+  - requirement: "REQ-008, REQ-009, REQ-039"
+    plan_item: "1.1"
+    task: "T001"
+    files:
+      - "phase-1.3-command-permission-matrix.md"
+    status: "partial"
+  - requirement: "REQ-008, REQ-009, REQ-039"
+    plan_item: "2.2"
+    task: "T005"
+    files:
+      - "frontend/src-tauri/src/lib.rs"
+      - "frontend/src-tauri/src/auth.rs"
+      - "frontend/src-tauri/src/database.rs"
+    status: "partial"
+  - requirement: "REQ-007, REQ-031, REQ-040, REQ-042"
+    plan_item: "3.2"
+    task: "T007"
+    files:
+      - "frontend/src-tauri/src/lib.rs"
+      - "frontend/src-tauri/src/auth.rs"
+      - "frontend/src-tauri/src/backup.rs"
+    status: "partial"
+  - requirement: "REQ-006, REQ-032, REQ-033"
+    plan_item: "3.3"
+    task: "T008"
+    files:
+      - "frontend/src-tauri/src/lib.rs"
+      - "frontend/src-tauri/src/backup.rs"
+    status: "partial"
+  - requirement: "REQ-010, REQ-011, REQ-012, REQ-013, REQ-018, REQ-019, REQ-020, REQ-022, REQ-038"
+    plan_item: "4.1"
+    task: "T010"
+    files:
+      - "frontend/src-tauri/migrations/003_business_domain_parity.sql"
+      - "frontend/src-tauri/src/database.rs"
+      - "frontend/src-tauri/src/backup.rs"
+      - "frontend/src-tauri/src/auth.rs"
+    status: "partial"
+  - requirement: "REQ-010, REQ-011, REQ-012, REQ-039"
+    plan_item: "4.2"
+    task: "T011"
+    files:
+      - "frontend/src-tauri/src/domains/customers.rs"
+      - "frontend/src-tauri/src/domains/vehicles.rs"
+      - "frontend/src-tauri/src/domains/mod.rs"
+      - "frontend/src-tauri/src/lib.rs"
+      - "frontend/src/lib/api.ts"
+      - "frontend/src/types/index.ts"
+    status: "partial"
+protocol_violation: false
+errors: []
+warnings:
+  - severity: "INFO"
+    message: "D14 is approved and mapped; new domain permissions will be seeded with their additive domain migration. No OWNER grants were added."
+  - severity: "LOW"
+    message: "Frontend build reports existing Vite CJS/module-type and large-chunk warnings; build completed successfully."
+  - severity: "INFO"
+    message: "T009 Windows Tauri UI acceptance and Development-clone restore scenarios remain unrun pending separate authorization; no UI or non-test database was opened."
+test_results:
+  T002_frontend:
+    command: "npm test --prefix frontend"
+    exit_code: 0
+    passed: 80
+    failed: 0
+    skipped: 0
+    failures: []
+  T002_rust:
+    command: "cargo test --manifest-path frontend/src-tauri/Cargo.toml"
+    exit_code: 0
+    passed: 19
+    failed: 0
+    skipped: 0
+    failures: []
+  T002_rust_format:
+    command: "cargo fmt --manifest-path frontend/src-tauri/Cargo.toml -- --check"
+    exit_code: 0
+    passed: 1
+    failed: 0
+    skipped: 0
+    failures: []
+  T002_frontend_build:
+    command: "npm run build --prefix frontend"
+    exit_code: 0
+    passed: 1
+    failed: 0
+    skipped: 0
+    failures: []
+  T003_frontend:
+    command: "npm test --prefix frontend"
+    exit_code: 0
+    passed: 82
+    failed: 0
+    skipped: 0
+    failures: []
+  T003_desktop_http_guard:
+    command: "npm test --prefix frontend -- src/lib/api.test.ts"
+    exit_code: 0
+    passed: 2
+    failed: 0
+    skipped: 0
+    failures: []
+  T003_frontend_build:
+    command: "npm run build --prefix frontend"
+    exit_code: 0
+    passed: 1
+    failed: 0
+    skipped: 0
+    failures: []
+  T004_rust:
+    command: "cargo test --manifest-path frontend/src-tauri/Cargo.toml"
+    exit_code: 0
+    passed: 22
+    failed: 0
+    skipped: 0
+    failures: []
+  T004_rust_format:
+    command: "cargo fmt --manifest-path frontend/src-tauri/Cargo.toml -- --check"
+    exit_code: 0
+    passed: 1
+    failed: 0
+    skipped: 0
+    failures: []
+  T006_rust:
+    command: "cargo test --manifest-path frontend/src-tauri/Cargo.toml"
+    exit_code: 0
+    passed: 26
+    failed: 0
+    skipped: 0
+    failures: []
+  T006_rust_format:
+    command: "cargo fmt --manifest-path frontend/src-tauri/Cargo.toml -- --check"
+    exit_code: 0
+    passed: 1
+    failed: 0
+    skipped: 0
+    failures: []
+  T005_rust:
+    command: "cargo test --manifest-path frontend/src-tauri/Cargo.toml"
+    exit_code: 0
+    passed: 26
+    failed: 0
+    skipped: 0
+    failures: []
+  T005_rust_format:
+    command: "cargo fmt --manifest-path frontend/src-tauri/Cargo.toml -- --check"
+    exit_code: 0
+    passed: 1
+    failed: 0
+    skipped: 0
+    failures: []
+  T007_T008_rust:
+    command: "cargo test --manifest-path frontend/src-tauri/Cargo.toml"
+    exit_code: 0
+    passed: 28
+    failed: 0
+    skipped: 0
+    failures: []
+  T007_T008_rust_format:
+    command: "cargo fmt --manifest-path frontend/src-tauri/Cargo.toml -- --check"
+    exit_code: 0
+    passed: 1
+    failed: 0
+    skipped: 0
+    failures: []
+  T010_rust:
+    command: "cargo test --manifest-path frontend/src-tauri/Cargo.toml"
+    exit_code: 0
+    passed: 32
+    failed: 0
+    skipped: 0
+    failures: []
+  T010_rust_format:
+    command: "cargo fmt --manifest-path frontend/src-tauri/Cargo.toml -- --check"
+    exit_code: 0
+    passed: 1
+    failed: 0
+    skipped: 0
+    failures: []
+  T011_rust:
+    command: "cargo test --manifest-path frontend/src-tauri/Cargo.toml"
+    exit_code: 0
+    passed: 37
+    failed: 0
+    skipped: 0
+    failures: []
+  T011_rust_format:
+    command: "cargo fmt --manifest-path frontend/src-tauri/Cargo.toml --all -- --check"
+    exit_code: 0
+    passed: 1
+    failed: 0
+    skipped: 0
+    failures: []
+  T011_frontend:
+    command: "npm test --prefix frontend"
+    exit_code: 0
+    passed: 82
+    failed: 0
+    skipped: 0
+    failures: []
+  T011_frontend_build:
+    command: "npm run build --prefix frontend"
+    exit_code: 0
+    passed: 1
+    failed: 0
+    skipped: 0
+    failures: []

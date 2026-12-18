@@ -354,7 +354,12 @@ function ProductFormModal({ product, onClose }: ProductFormModalProps) {
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
       onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div className="bg-white rounded-[28px] shadow-[0_24px_64px_rgb(0,0,0,0.18)] w-full max-w-[480px] flex flex-col max-h-[92vh]">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="product-form-title"
+        className="bg-white rounded-[28px] shadow-[0_24px_64px_rgb(0,0,0,0.18)] w-full max-w-[480px] flex flex-col max-h-[92vh]"
+      >
 
         {/* ── Header ── */}
         <div className="px-6 pt-6 pb-4 shrink-0">
@@ -363,7 +368,7 @@ function ProductFormModal({ product, onClose }: ProductFormModalProps) {
               <p className="text-[10px] font-semibold text-[#C0BEBA] uppercase tracking-widest mb-1">
                 {product ? 'แก้ไขสินค้า' : 'เพิ่มสินค้าใหม่'}
               </p>
-              <h2 className="text-lg font-bold text-[#2D2D2D] leading-snug truncate">
+              <h2 id="product-form-title" className="text-lg font-bold text-[#2D2D2D] leading-snug truncate">
                 {form.name || 'สินค้าใหม่'}
               </h2>
               <div className="flex items-center gap-2 mt-1.5">
@@ -667,7 +672,7 @@ function ProductFormModal({ product, onClose }: ProductFormModalProps) {
               disabled={saveMutation.isPending}
               className="flex-1 h-11 bg-[#3B3A36] hover:opacity-90 text-white rounded-2xl text-sm font-semibold disabled:opacity-50 transition-all active:scale-[0.98]"
             >
-              {saveMutation.isPending ? 'กำลังบันทึก...' : product ? 'บันทึกการแก้ไข' : 'เพิ่มสินค้า'}
+              {saveMutation.isPending ? 'กำลังบันทึก...' : product ? 'บันทึกการแก้ไข' : 'บันทึกสินค้า'}
             </button>
           </div>
         </form>

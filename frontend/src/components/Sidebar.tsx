@@ -1,14 +1,16 @@
-import { useState, useRef, useEffect } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import {
   PieChart, LayoutDashboard, ShoppingBag, Users, Receipt,
-  Package, BarChart2, TrendingDown, ChevronsUpDown, Check, Plus, Settings,
+  Package, BarChart2, TrendingDown, Settings,
   Menu, X,
 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
+import { toast } from 'sonner';
 import { getDashboard } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { useBusiness } from '@/context/BusinessContext';
+import { useDesktopAuth } from '@/context/DesktopAuthContext';
 
 const NAV_ITEMS = [
   { href: '/dashboard',   label: 'ภาพรวม',   icon: PieChart },
@@ -66,73 +68,15 @@ function LiveClock() {
   );
 }
 
-function BusinessSwitcher({ onClose }: { onClose?: () => void }) {
-  const { businesses, selected, selectBusiness } = useBusiness();
-  const navigate = useNavigate();
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener('mousedown', onDown);
-    return () => document.removeEventListener('mousedown', onDown);
-  }, [open]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [open]);
-
+function BusinessIdentity() {
+  const { selected } = useBusiness();
   return (
-    <div ref={ref} className="relative px-2 pt-3 pb-1.5">
-      <button
-        onClick={() => setOpen((v) => !v)}
-        className={cn(
-          'w-full flex items-center gap-2 rounded-[8px] px-2 py-2 transition-colors duration-100',
-          open ? 'bg-[#ECEAE6]' : 'hover:bg-[#F0EDE8]',
-        )}
-      >
-        {selected ? (
-          <BusinessAvatar name={selected.name} size={22} />
-        ) : (
-          <div className="w-[22px] h-[22px] rounded-[6px] bg-[#E5E3DF] shrink-0" />
-        )}
-        <span className="flex-1 text-left text-[13px] font-medium text-[#111110] truncate leading-none">
-          {selected?.name ?? 'เลือกธุรกิจ'}
-        </span>
-        <ChevronsUpDown className="h-3.5 w-3.5 text-[#8A8784] shrink-0" />
-      </button>
-
-      {open && (
-        <div className="absolute left-2 right-2 top-full mt-1 bg-white rounded-[10px] shadow-lg shadow-black/10 border border-[#E8E6E3] z-50 overflow-hidden py-1">
-          {businesses.map((biz) => (
-            <button
-              key={biz.id}
-              onClick={() => { selectBusiness(biz.id); setOpen(false); }}
-              className="w-full flex items-center gap-2.5 px-3 py-2 hover:bg-[#F7F5F2] transition-colors duration-75 text-left"
-            >
-              <BusinessAvatar name={biz.name} size={20} />
-              <span className="flex-1 text-[13px] font-medium text-[#111110] truncate">{biz.name}</span>
-              {biz.id === selected?.id && <Check className="h-3.5 w-3.5 text-[#3B3A36] shrink-0" />}
-            </button>
-          ))}
-          <div className="border-t border-[#F0EDE8] my-1" />
-          <button
-            onClick={() => { setOpen(false); onClose?.(); navigate('/select'); }}
-            className="w-full flex items-center gap-2.5 px-3 py-2 hover:bg-[#F7F5F2] transition-colors duration-75 text-left"
-          >
-            <div className="w-5 h-5 rounded-[5px] bg-[#F0EDE8] flex items-center justify-center shrink-0">
-              <Plus className="h-3 w-3 text-[#4A4845]" />
-            </div>
-            <span className="text-[13px] text-[#4A4845]">จัดการธุรกิจ</span>
-          </button>
-        </div>
-      )}
+    <div className="flex items-center gap-2 px-4 pt-4 pb-3">
+      {selected && <BusinessAvatar name={selected.name} size={24} />}
+      <div className="min-w-0">
+        <p className="text-[12px] font-bold text-[#111110] truncate">{selected?.name}</p>
+        <p className="text-[10px] text-[#8A8784] tracking-wide">SINGLE BUSINESS</p>
+      </div>
     </div>
   );
 }
@@ -181,7 +125,7 @@ function NavItem({
 }
 
 function SidebarContent({ onClose }: { onClose?: () => void }) {
-  const navigate = useNavigate();
+  const { user, permissions, logout } = useDesktopAuth();
   const { data: dash } = useQuery({
     queryKey: ['dashboard'],
     queryFn: getDashboard,
@@ -190,12 +134,16 @@ function SidebarContent({ onClose }: { onClose?: () => void }) {
     refetchInterval: 120_000,
   });
   const activeCount = dash?.active?.count ?? 0;
+  const canOpenSecurity = permissions.includes('users.manage') || permissions.includes('backup.create');
+  const navItems = canOpenSecurity
+    ? [...NAV_ITEMS, { href: '/settings/security', label: 'ความปลอดภัย', icon: Settings }]
+    : NAV_ITEMS;
 
   return (
     <div className="flex flex-col h-full overflow-hidden">
-      <BusinessSwitcher onClose={onClose} />
+      <BusinessIdentity />
       <nav className="flex-1 flex flex-col gap-0.5 pt-1 overflow-y-auto">
-        {NAV_ITEMS.map((item) => (
+        {navItems.map((item) => (
           <NavItem
             key={item.href}
             {...item}
@@ -205,17 +153,24 @@ function SidebarContent({ onClose }: { onClose?: () => void }) {
         ))}
       </nav>
       <div className="border-t border-[#F0EDE8] mt-2">
-        <div className="px-2 py-1.5">
-          <button
-            onClick={() => { onClose?.(); navigate('/select'); }}
-            className="w-full flex items-center gap-2.5 px-2 rounded-[6px] h-8 text-[13px] font-medium text-[#4A4845] hover:bg-[#F0EDE8] hover:text-[#111110] transition-colors duration-100"
-          >
-            <Settings className="h-4 w-4 text-[#8A8784] shrink-0" strokeWidth={1.75} />
-            ตั้งค่าธุรกิจ
-          </button>
-        </div>
         <LiveClock />
       </div>
+      {user && (
+        <div className="border-t border-[#E5E2DC] px-3 py-3">
+          <p className="truncate text-xs font-semibold text-[#252421]">{user.fullName}</p>
+          <p className="mt-0.5 text-[10px] text-[#77736D]">{user.roles.join(' · ')}</p>
+          <button
+            type="button"
+            onClick={() => {
+              logout().catch((error: unknown) => toast.error(String(error)));
+              onClose?.();
+            }}
+            className="mt-2 text-xs font-medium text-[#8A2925] hover:underline"
+          >
+            ออกจากระบบ
+          </button>
+        </div>
+      )}
     </div>
   );
 }

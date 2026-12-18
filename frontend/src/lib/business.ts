@@ -67,10 +67,11 @@ const DEFAULT_CATEGORIES = CATEGORY_PRESETS.auto.categories;
 
 const STORAGE_KEY = 'kas_businesses';
 const SELECTED_KEY = 'kas_selected_business_id';
+export const PRIMARY_BUSINESS_ID = 'korat-air-sound';
 
 const SEED: Business[] = [
   {
-    id: 'korat-air-sound',
+    id: PRIMARY_BUSINESS_ID,
     name: 'Korat Air & Sound',
     tagline: 'ประดับยนต์ · ติดตั้งฟิล์ม · ซ่อมแอร์',
     address: '711-715 ถ.ท้าวสุระ อ.เมือง ต.ในเมือง จ.นครราชสีมา 30000',
@@ -104,6 +105,10 @@ export function getBusinesses(): Business[] {
   } catch {
     return SEED;
   }
+}
+
+export function getPrimaryBusiness(): Business {
+  return getBusinesses().find((business) => business.id === PRIMARY_BUSINESS_ID) ?? SEED[0];
 }
 
 export function saveBusinesses(list: Business[]): void {

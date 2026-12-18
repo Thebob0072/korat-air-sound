@@ -1,11 +1,12 @@
 import { useState, useCallback } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Loader2, Search, Car, Phone, UserRound, ChevronRight, AlertCircle, RefreshCw } from 'lucide-react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Loader2, Search, Car, Phone, UserRound, ChevronRight, AlertCircle, RefreshCw, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { getCustomerList } from '@/lib/api';
+import { createCustomer, getCustomerList } from '@/lib/api';
 import { formatCurrency, formatDate } from '@/lib/utils';
 import { Pagination, PageSizeSelector } from '@/components/ui/pagination';
 import { type PageSize } from '@/hooks/usePagination';
+import type { CreateCustomerDto, Customer } from '@/types';
 
 // ── Main Page ─────────────────────────────────────────────────────────────────
 
@@ -16,6 +17,23 @@ export default function CustomersPage() {
   const [query,  setQuery]      = useState('');
   const [apiPage, setApiPage]   = useState(1);
   const [pageSize, setPageSize] = useState<PageSize>(20);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [newPhone, setNewPhone] = useState('');
+
+  const createMutation = useMutation<Customer, unknown, CreateCustomerDto>({
+    mutationFn: createCustomer,
+    onSuccess: async () => {
+      const createdName = newName.trim();
+      setSearch(createdName);
+      setQuery(createdName);
+      setApiPage(1);
+      setCreateOpen(false);
+      setNewName('');
+      setNewPhone('');
+      await queryClient.invalidateQueries({ queryKey: ['customers'] });
+    },
+  });
 
   const { data, isPending, isError } = useQuery({
     queryKey: ['customers', 'list', query, apiPage, pageSize],
@@ -36,9 +54,18 @@ export default function CustomersPage() {
   return (
     <div className="space-y-5">
       {/* Header */}
-      <div>
-        <h1 className="text-[22px] font-black text-[#111110] tracking-tight">ลูกค้า</h1>
-        <p className="text-[13px] text-[#9E9C99] mt-0.5">ข้อมูลลูกค้าและประวัติการใช้บริการ</p>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-[22px] font-black text-[#111110] tracking-tight">ลูกค้า</h1>
+          <p className="text-[13px] text-[#9E9C99] mt-0.5">ข้อมูลลูกค้าและประวัติการใช้บริการ</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setCreateOpen(true)}
+          className="h-10 px-4 bg-[#3B3A36] hover:opacity-90 text-white text-sm font-semibold rounded-xl transition-colors shrink-0"
+        >
+          เพิ่มลูกค้า
+        </button>
       </div>
 
       {/* Toolbar: search + count + size */}
@@ -244,6 +271,99 @@ export default function CustomersPage() {
             </div>
           </div>
         </>
+      )}
+
+      {createOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && !createMutation.isPending) {
+              setCreateOpen(false);
+            }
+          }}
+        >
+          <form
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="create-customer-title"
+            onSubmit={(event) => {
+              event.preventDefault();
+              createMutation.mutate({
+                name: newName.trim(),
+                phone: newPhone.trim() || undefined,
+              });
+            }}
+            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-widest text-[#9B9894]">ฐานข้อมูลกิจการ</p>
+                <h2 id="create-customer-title" className="mt-1 text-lg font-bold text-[#2D2D2D]">เพิ่มลูกค้า</h2>
+              </div>
+              <button
+                type="button"
+                aria-label="ปิด"
+                disabled={createMutation.isPending}
+                onClick={() => setCreateOpen(false)}
+                className="flex h-8 w-8 items-center justify-center rounded-full text-[#878681] hover:bg-[#F0EDE8]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {createMutation.isError && (
+              <p role="alert" className="mt-4 rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-sm text-red-700">
+                {typeof createMutation.error === 'string'
+                  ? createMutation.error
+                  : createMutation.error instanceof Error
+                    ? createMutation.error.message
+                    : 'บันทึกลูกค้าไม่สำเร็จ'}
+              </p>
+            )}
+
+            <div className="mt-5 space-y-4">
+              <label className="block text-sm font-medium text-[#4A4845]" htmlFor="customer-name">
+                ชื่อลูกค้า *
+                <input
+                  id="customer-name"
+                  required
+                  autoFocus
+                  value={newName}
+                  onChange={(event) => setNewName(event.target.value)}
+                  className="mt-1.5 h-11 w-full rounded-xl border border-[#E5E5E3] px-3 text-sm text-[#2D2D2D] focus:outline-none focus:ring-2 focus:ring-[#3B3A36]/15"
+                />
+              </label>
+              <label className="block text-sm font-medium text-[#4A4845]" htmlFor="customer-phone">
+                เบอร์โทรศัพท์
+                <input
+                  id="customer-phone"
+                  type="tel"
+                  value={newPhone}
+                  onChange={(event) => setNewPhone(event.target.value)}
+                  className="mt-1.5 h-11 w-full rounded-xl border border-[#E5E5E3] px-3 text-sm text-[#2D2D2D] focus:outline-none focus:ring-2 focus:ring-[#3B3A36]/15"
+                />
+              </label>
+            </div>
+
+            <div className="mt-6 flex justify-end gap-2">
+              <button
+                type="button"
+                disabled={createMutation.isPending}
+                onClick={() => setCreateOpen(false)}
+                className="h-10 rounded-xl border border-[#E5E5E3] px-4 text-sm font-medium text-[#4A4845] disabled:opacity-50"
+              >
+                ยกเลิก
+              </button>
+              <button
+                type="submit"
+                disabled={createMutation.isPending || !newName.trim()}
+                className="h-10 rounded-xl bg-[#3B3A36] px-4 text-sm font-semibold text-white disabled:opacity-50"
+              >
+                {createMutation.isPending ? 'กำลังบันทึก...' : 'บันทึกลูกค้า'}
+              </button>
+            </div>
+          </form>
+        </div>
       )}
     </div>
   );

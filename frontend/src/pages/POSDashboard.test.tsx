@@ -3,6 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
+import { BusinessProvider } from '@/context/BusinessContext';
 import POSDashboard from '@/pages/POSDashboard';
 import { usePOSCartStore } from '@/store/POSCartStore';
 import type { BillData } from '@/store/POSCartStore';
@@ -84,9 +85,11 @@ function renderDashboard() {
 
   render(
     <QueryClientProvider client={qc}>
-      <MemoryRouter>
-        <POSDashboard />
-      </MemoryRouter>
+      <BusinessProvider>
+        <MemoryRouter>
+          <POSDashboard />
+        </MemoryRouter>
+      </BusinessProvider>
     </QueryClientProvider>,
   );
 }
@@ -245,7 +248,7 @@ describe('POSDashboard', () => {
       renderDashboard();
 
       expect(screen.getByText('ชำระเงิน').closest('button')).toBeDisabled();
-      expect(screen.getByText('ออกใบเสนอราคา').closest('button')).toBeDisabled();
+      expect(screen.getByText('ใบเสนอราคา').closest('button')).toBeDisabled();
     });
 
     it('opens the CheckoutModal when Pay is clicked with items + vehicle', async () => {

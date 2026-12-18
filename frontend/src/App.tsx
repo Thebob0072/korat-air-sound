@@ -1,4 +1,5 @@
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { lazy, Suspense } from 'react';
 import { Toaster } from 'sonner';
 import Sidebar from '@/components/Sidebar';
 import POSDashboard from '@/pages/POSDashboard';
@@ -10,25 +11,30 @@ import ReportsPage from '@/pages/ReportsPage';
 import CustomersPage from '@/pages/CustomersPage';
 import CustomerDetailPage from '@/pages/CustomerDetailPage';
 import ReceivablesPage from '@/pages/ReceivablesPage';
-import BusinessSelectPage from '@/pages/BusinessSelectPage';
-import LandingPage from '@/pages/LandingPage';
-import SignupPage from '@/pages/SignupPage';
 import PinPage from '@/pages/PinPage';
-import TermsPage from '@/pages/TermsPage';
-import PrivacyPage from '@/pages/PrivacyPage';
 import ExpensesPage from '@/pages/ExpensesPage';
+import SecuritySettingsPage from '@/pages/SecuritySettingsPage';
 import { BusinessProvider, useBusiness } from '@/context/BusinessContext';
 import { AccountProvider } from '@/context/AccountContext';
+import { DesktopAuthProvider } from '@/context/DesktopAuthContext';
 import { hasPin, hasPinSession } from '@/lib/pin';
+
+const DesignPreviewPage = import.meta.env.DEV
+  ? lazy(() => import('@/pages/DesignPreviewPage'))
+  : null;
+const TauriRuntimePreviewPage = import.meta.env.DEV
+  ? lazy(() => import('@/pages/TauriRuntimePreviewPage'))
+  : null;
+const isTauriRuntime =
+  typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
 
 function BusinessGuard({ children }: { children: React.ReactNode }) {
   const { selected } = useBusiness();
   const location = useLocation();
   if (!selected) {
-    return <Navigate to="/landing" state={{ from: location.pathname }} replace />;
+    return <Navigate to="/" state={{ from: location.pathname }} replace />;
   }
-  // Enforce PIN per session when PIN is configured
-  if (hasPin(selected.id) && !hasPinSession(selected.id)) {
+  if (!isTauriRuntime && hasPin(selected.id) && !hasPinSession(selected.id)) {
     return (
       <Navigate
         to={`/pin?to=${encodeURIComponent(location.pathname)}`}
@@ -42,13 +48,23 @@ function BusinessGuard({ children }: { children: React.ReactNode }) {
 function AppInner() {
   return (
     <Routes>
-      {/* Public pages — no sidebar */}
-      <Route path="/landing" element={<LandingPage />} />
-      <Route path="/signup" element={<SignupPage />} />
-      <Route path="/terms" element={<TermsPage />} />
-      <Route path="/privacy" element={<PrivacyPage />} />
-      {/* Business selection + PIN — standalone pages, no sidebar */}
-      <Route path="/select" element={<BusinessSelectPage />} />
+      {import.meta.env.DEV && (
+        <>
+          {DesignPreviewPage && (
+            <Route
+              path="/design-preview"
+              element={<Suspense fallback={<p>กำลังเปิดตัวอย่างการออกแบบ…</p>}><DesignPreviewPage /></Suspense>}
+            />
+          )}
+          {isTauriRuntime && TauriRuntimePreviewPage && (
+            <Route
+              path="/tauri-preview"
+              element={<Suspense fallback={<p>กำลังตรวจสอบ Tauri Runtime…</p>}><TauriRuntimePreviewPage /></Suspense>}
+            />
+          )}
+        </>
+      )}
+      {/* Local PIN gate — no business selection or signup flow */}
       <Route path="/pin" element={<PinPage />} />
 
       {/* All app routes — guarded, with sidebar */}
@@ -72,6 +88,7 @@ function AppInner() {
                     <Route path="/receivables" element={<ReceivablesPage />} />
                     <Route path="/reports" element={<ReportsPage />} />
                     <Route path="/expenses" element={<ExpensesPage />} />
+                    <Route path="/settings/security" element={<SecuritySettingsPage />} />
                   </Routes>
                 </main>
               </div>
@@ -87,7 +104,9 @@ export default function App() {
   return (
     <AccountProvider>
       <BusinessProvider>
-        <AppInner />
+        <DesktopAuthProvider>
+          <AppInner />
+        </DesktopAuthProvider>
         <Toaster richColors position="top-right" />
       </BusinessProvider>
     </AccountProvider>

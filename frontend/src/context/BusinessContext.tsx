@@ -1,9 +1,8 @@
 import { createContext, useContext, useState, useCallback } from 'react';
 import {
   type Business,
-  getBusinesses, getSelectedId, setSelectedId,
-  addBusiness as storageAdd, updateBusiness as storageUpdate,
-  deleteBusiness as storageDelete,
+  getPrimaryBusiness, PRIMARY_BUSINESS_ID, setSelectedId,
+  updateBusiness as storageUpdate,
 } from '@/lib/business';
 
 interface BusinessContextValue {
@@ -18,32 +17,36 @@ interface BusinessContextValue {
 const BusinessContext = createContext<BusinessContextValue | null>(null);
 
 export function BusinessProvider({ children }: { children: React.ReactNode }) {
-  const [businesses, setBusinesses] = useState<Business[]>(() => getBusinesses());
-  const [selectedId, setLocalSelectedId] = useState<string | null>(() => getSelectedId());
+  const [businesses, setBusinesses] = useState<Business[]>(() => [getPrimaryBusiness()]);
+  const [selectedId, setLocalSelectedId] = useState<string>(PRIMARY_BUSINESS_ID);
 
   const selected = businesses.find((b) => b.id === selectedId) ?? null;
 
-  const reload = () => setBusinesses(getBusinesses());
+  const reload = () => setBusinesses([getPrimaryBusiness()]);
 
   const selectBusiness = useCallback((id: string) => {
+    if (id !== PRIMARY_BUSINESS_ID) {
+      throw new Error('Korat Air & Sound ERP supports one business only');
+    }
     setSelectedId(id);
     setLocalSelectedId(id);
   }, []);
 
   const createBusiness = useCallback((data: Omit<Business, 'id' | 'createdAt'>) => {
-    const biz = storageAdd(data);
-    reload();
-    return biz;
+    void data;
+    throw new Error('Korat Air & Sound ERP does not support creating additional businesses');
   }, []);
 
   const editBusiness = useCallback((id: string, data: Partial<Omit<Business, 'id' | 'createdAt'>>) => {
+    if (id !== PRIMARY_BUSINESS_ID) {
+      throw new Error('Korat Air & Sound ERP supports one business only');
+    }
     storageUpdate(id, data);
     reload();
   }, []);
 
-  const removeBusiness = useCallback((id: string) => {
-    storageDelete(id);
-    reload();
+  const removeBusiness = useCallback((_id: string) => {
+    throw new Error('Business records are retained; business deletion is not supported');
   }, []);
 
   return (

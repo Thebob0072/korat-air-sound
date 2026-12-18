@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { invoke } from '@tauri-apps/api/core';
 import type {
   Customer,
   Vehicle,
@@ -6,7 +7,9 @@ import type {
   Order,
   OrderItem,
   CreateCustomerDto,
+  UpdateCustomerDto,
   CreateVehicleDto,
+  UpdateVehicleDto,
   CreateProductDto,
   AddOrderItemDto,
 } from '@/types';
@@ -16,27 +19,75 @@ const api = axios.create({
   headers: { 'Content-Type': 'application/json' },
 });
 
+export const isTauriRuntime = () =>
+  typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
+
+export class DesktopHttpBlockedError extends Error {
+  constructor(method: string, url: string) {
+    super(`Desktop HTTP is disabled until a local Tauri command exists: ${method.toUpperCase()} ${url}`);
+    this.name = 'DesktopHttpBlockedError';
+  }
+}
+
+export const assertLegacyHttpAllowed = (method: string, url: string) => {
+  if (isTauriRuntime()) {
+    throw new DesktopHttpBlockedError(method, url);
+  }
+};
+
+api.interceptors.request.use((config) => {
+  assertLegacyHttpAllowed(config.method ?? 'GET', config.url ?? '/');
+  return config;
+});
+
 // ─── Customers ────────────────────────────────────────────────────────────────
 
 export const searchCustomers = (q: string) =>
-  api.get<Customer[]>(`/customers/search?q=${encodeURIComponent(q)}`).then((r) => r.data);
+  isTauriRuntime()
+    ? invoke<Customer[]>('search_customers', { query: q })
+    : api.get<Customer[]>(`/customers/search?q=${encodeURIComponent(q)}`).then((r) => r.data);
 
 export const getCustomer = (id: string) =>
-  api.get<Customer>(`/customers/${id}`).then((r) => r.data);
+  isTauriRuntime()
+    ? invoke<Customer>('get_customer', { customerId: id })
+    : api.get<Customer>(`/customers/${id}`).then((r) => r.data);
 
 export const createCustomer = (data: CreateCustomerDto) =>
-  api.post<Customer>('/customers', data).then((r) => r.data);
+  isTauriRuntime()
+    ? invoke<Customer>('create_customer', { input: data })
+    : api.post<Customer>('/customers', data).then((r) => r.data);
+
+export const updateCustomer = (id: string, data: UpdateCustomerDto) =>
+  isTauriRuntime()
+    ? invoke<Customer>('update_customer', { customerId: id, input: data })
+    : Promise.reject(new Error('Customer updates are only available in the desktop runtime'));
 
 // ─── Vehicles ────────────────────────────────────────────────────────────────
 
 export const searchVehicles = (q: string) =>
-  api.get<Vehicle[]>(`/vehicles/search?q=${encodeURIComponent(q)}`).then((r) => r.data);
+  isTauriRuntime()
+    ? invoke<Vehicle[]>('search_vehicles', { query: q })
+    : api.get<Vehicle[]>(`/vehicles/search?q=${encodeURIComponent(q)}`).then((r) => r.data);
 
 export const getVehicle = (id: string) =>
-  api.get<Vehicle>(`/vehicles/${id}`).then((r) => r.data);
+  isTauriRuntime()
+    ? invoke<Vehicle>('get_vehicle', { vehicleId: id })
+    : api.get<Vehicle>(`/vehicles/${id}`).then((r) => r.data);
 
 export const createVehicle = (data: CreateVehicleDto) =>
-  api.post<Vehicle>('/vehicles', data).then((r) => r.data);
+  isTauriRuntime()
+    ? invoke<Vehicle>('create_vehicle', { input: data })
+    : api.post<Vehicle>('/vehicles', data).then((r) => r.data);
+
+export const updateVehicle = (id: string, data: UpdateVehicleDto) =>
+  isTauriRuntime()
+    ? invoke<Vehicle>('update_vehicle', { vehicleId: id, input: data })
+    : Promise.reject(new Error('Vehicle updates are only available in the desktop runtime'));
+
+export const linkVehicleCustomer = (vehicleId: string, customerId: string) =>
+  isTauriRuntime()
+    ? invoke<Vehicle>('link_vehicle_customer', { vehicleId, customerId })
+    : api.patch<Vehicle>(`/vehicles/${vehicleId}/link`, { customerId }).then((r) => r.data);
 
 // ─── Products ────────────────────────────────────────────────────────────────
 
@@ -147,8 +198,19 @@ export interface CustomerListResponse {
   totalPages: number;
 }
 
-export const getCustomerList = (params?: { q?: string; page?: number; pageSize?: number }) =>
-  api.get<CustomerListResponse>('/customers', { params }).then((r) => r.data);
+export const getCustomerList = (params?: { q?: string; page?: number; pageSize?: number }) => {
+  if (!isTauriRuntime()) {
+    return api.get<CustomerListResponse>('/customers', { params }).then((r) => r.data);
+  }
+
+  const page = params?.page ?? 1;
+  const pageSize = params?.pageSize ?? 20;
+  return invoke<CustomerListResponse>('get_customer_list', {
+    query: params?.q,
+    page,
+    pageSize,
+  });
+};
 
 export interface CustomerDetail {
   id: string;
@@ -173,7 +235,9 @@ export interface CustomerDetail {
 }
 
 export const getCustomerDetail = (id: string) =>
-  api.get<CustomerDetail>(`/customers/${id}`).then((r) => r.data);
+  isTauriRuntime()
+    ? invoke<CustomerDetail>('get_customer_detail', { customerId: id })
+    : api.get<CustomerDetail>(`/customers/${id}`).then((r) => r.data);
 
 // ─── Expenses + P&L ──────────────────────────────────────────────────────────
 

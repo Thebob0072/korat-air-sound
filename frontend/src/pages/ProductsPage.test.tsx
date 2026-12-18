@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
@@ -92,7 +92,7 @@ describe('ProductsPage', () => {
     await waitFor(() => screen.getByRole('button', { name: /เพิ่มสินค้า/ }));
     await user.click(screen.getByRole('button', { name: /เพิ่มสินค้า/ }));
 
-    expect(screen.getByText('เพิ่มสินค้าใหม่')).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'สินค้าใหม่' })).toBeInTheDocument();
   });
 
   it('opens edit modal with product data when pencil button clicked', async () => {
@@ -165,7 +165,7 @@ describe('ProductsPage', () => {
     // Fill in required fields
     await user.type(screen.getByPlaceholderText('AC-001'), 'NEW-001');
     await user.type(screen.getByPlaceholderText('น้ำยาแอร์ R134a 400g'), 'สินค้าใหม่');
-    await user.click(screen.getByRole('button', { name: /บันทึก/ }));
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'บันทึกสินค้า' }));
 
     await waitFor(() => {
       expect(createProduct).toHaveBeenCalled();
@@ -190,7 +190,7 @@ describe('ProductsPage', () => {
 
     await user.type(screen.getByPlaceholderText('AC-001'), 'DUP-001');
     await user.type(screen.getByPlaceholderText('น้ำยาแอร์ R134a 400g'), 'ทดสอบ');
-    await user.click(screen.getByRole('button', { name: /บันทึก/ }));
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'บันทึกสินค้า' }));
 
     await waitFor(() => {
       expect(screen.getByText('SKU ซ้ำ')).toBeInTheDocument();

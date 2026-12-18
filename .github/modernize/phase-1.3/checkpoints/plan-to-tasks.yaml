@@ -1,0 +1,105 @@
+metadata:
+  generated: "2026-12-18"
+  source_plan: "phase-1.3-implementation-plan.md"
+  target_tasks: "phase-1.3-implementation-task-breakdown.md"
+
+summary:
+  total_plan_items: 24
+  covered_plan_items: 24
+  missing_plan_items: 0
+  coverage_percentage: 100.0
+  total_tasks_generated: 24
+  orphan_tasks: 0
+
+phases:
+  - phase_id: "Phase-1"
+    phase_name: "Setup and foundational gates"
+    items:
+      - { item_id: "1.1", description: "Approve command-level permission matrix", tasks: [{ task_id: "T001", description: "Create and obtain approval for per-command RBAC matrix" }] }
+      - { item_id: "1.2", description: "Establish safe validation and test infrastructure", tasks: [{ task_id: "T002", description: "Set up test commands and isolated SQLite helpers" }] }
+      - { item_id: "1.3", description: "Enforce desktop/offline boundary", tasks: [{ task_id: "T003", description: "Inventory active desktop HTTP call sites" }] }
+  - phase_id: "Phase-2"
+    phase_name: "Local authentication and Rust RBAC"
+    items:
+      - { item_id: "2.1", description: "Implement local credential and account lifecycle", tasks: [{ task_id: "T004", description: "Complete local auth and account lifecycle" }] }
+      - { item_id: "2.2", description: "Apply approved Rust-side permissions", tasks: [{ task_id: "T005", description: "Enforce command permission matrix in Rust" }] }
+  - phase_id: "Phase-3"
+    phase_name: "Backup, restore, and emergency recovery"
+    items:
+      - { item_id: "3.1", description: "Implement WAL-safe backup and validation", tasks: [{ task_id: "T006", description: "Implement backup and validation" }] }
+      - { item_id: "3.2", description: "Implement Admin-only staged normal restore", tasks: [{ task_id: "T007", description: "Implement staged restore and rollback" }] }
+      - { item_id: "3.3", description: "Implement controlled offline emergency restore", tasks: [{ task_id: "T008", description: "Implement guarded emergency restore" }] }
+      - { item_id: "3.4", description: "Verify restore acceptance scenarios on a Development clone", tasks: [{ task_id: "T009", description: "Run six restore cases and success/restart acceptance" }] }
+  - phase_id: "Phase-4"
+    phase_name: "Master data and product foundation"
+    items:
+      - { item_id: "4.1", description: "Design and add versioned Option C schema", tasks: [{ task_id: "T010", description: "Add additive schema migration and backup manifest support" }] }
+      - { item_id: "4.2", description: "Complete customer and vehicle local workflows", tasks: [{ task_id: "T011", description: "Implement local customer/vehicle operations and DTOs" }] }
+      - { item_id: "4.3", description: "Complete products and ledger-derived availability", tasks: [{ task_id: "T012", description: "Implement local product operations and balance projection" }] }
+  - phase_id: "Phase-5"
+    phase_name: "Inventory ledger"
+    items:
+      - { item_id: "5.1", description: "Implement movement repository and invariants", tasks: [{ task_id: "T013", description: "Implement immutable, idempotent movements" }] }
+      - { item_id: "5.2", description: "Implement atomic stock issue, return, and reversal flows", tasks: [{ task_id: "T014", description: "Implement aggregate preflight and atomic stock effects" }] }
+  - phase_id: "Phase-6"
+    phase_name: "Order, Repair, POS, and payment state"
+    items:
+      - { item_id: "6.1", description: "Implement Order/Repair repositories and contracts", tasks: [{ task_id: "T015", description: "Implement Option C Order/Repair data contracts" }] }
+      - { item_id: "6.2", description: "Implement calculation, discount, and money rules", tasks: [{ task_id: "T016", description: "Implement price, discount, and rounding rules" }] }
+      - { item_id: "6.3", description: "Implement status machine and state-only payment operations", tasks: [{ task_id: "T017", description: "Implement state transitions and state-only payment operations" }] }
+      - { item_id: "6.4", description: "Wire local POS, Orders, Repair, and receivables UI", tasks: [{ task_id: "T018", description: "Wire Order/POS UI to local Tauri commands" }] }
+  - phase_id: "Phase-7"
+    phase_name: "Expenses, reports, and dashboard"
+    items:
+      - { item_id: "7.1", description: "Implement local expense workflows", tasks: [{ task_id: "T019", description: "Implement expense commands and UI" }] }
+      - { item_id: "7.2", description: "Implement local reports and dashboard", tasks: [{ task_id: "T020", description: "Implement local reports and dashboard" }] }
+  - phase_id: "Phase-8"
+    phase_name: "Offline operation and local printing"
+    items:
+      - { item_id: "8.1", description: "Remove HTTP dependencies from desktop workflows", tasks: [{ task_id: "T021", description: "Replace/exclude desktop HTTP call sites" }] }
+      - { item_id: "8.2", description: "Implement local Windows receipt printing", tasks: [{ task_id: "T022", description: "Implement local Windows printer path" }] }
+  - phase_id: "Phase-9"
+    phase_name: "Development data migration and reconciliation"
+    items:
+      - { item_id: "9.1", description: "Rehearse mappings and reconciliation on Development clone", tasks: [{ task_id: "T023", description: "Run Development-clone mapping/reconciliation/rollback rehearsal" }] }
+  - phase_id: "Phase-10"
+    phase_name: "Final Windows acceptance and release gates"
+    items:
+      - { item_id: "10.1", description: "Verify P1 journeys and release evidence", tasks: [{ task_id: "T024", description: "Run final Windows acceptance and publish gate evidence" }] }
+
+missing_plan_items: []
+orphan_tasks: []
+
+upstream_trace:
+  - { plan_item: "1.1", source_requirements: ["REQ-008", "REQ-009", "REQ-039"], tasks: ["T001"], full_trace: "REQ-008,REQ-009,REQ-039 → 1.1 → T001" }
+  - { plan_item: "1.2", source_requirements: ["REQ-034", "REQ-039", "REQ-040", "REQ-042", "REQ-043"], tasks: ["T002"], full_trace: "REQ-034,REQ-039,REQ-040,REQ-042,REQ-043 → 1.2 → T002" }
+  - { plan_item: "1.3", source_requirements: ["REQ-001", "REQ-035", "REQ-041", "REQ-043"], tasks: ["T003"], full_trace: "REQ-001,REQ-035,REQ-041,REQ-043 → 1.3 → T003" }
+  - { plan_item: "2.1", source_requirements: ["REQ-002", "REQ-003", "REQ-004", "REQ-005", "REQ-006"], tasks: ["T004"], full_trace: "REQ-002,REQ-003,REQ-004,REQ-005,REQ-006 → 2.1 → T004" }
+  - { plan_item: "2.2", source_requirements: ["REQ-008", "REQ-009", "REQ-039"], tasks: ["T005"], full_trace: "REQ-008,REQ-009,REQ-039 → 2.2 → T005" }
+  - { plan_item: "3.1", source_requirements: ["REQ-030", "REQ-042"], tasks: ["T006"], full_trace: "REQ-030,REQ-042 → 3.1 → T006" }
+  - { plan_item: "3.2", source_requirements: ["REQ-007", "REQ-031", "REQ-040", "REQ-042"], tasks: ["T007"], full_trace: "REQ-007,REQ-031,REQ-040,REQ-042 → 3.2 → T007" }
+  - { plan_item: "3.3", source_requirements: ["REQ-006", "REQ-032", "REQ-033"], tasks: ["T008"], full_trace: "REQ-006,REQ-032,REQ-033 → 3.3 → T008" }
+  - { plan_item: "3.4", source_requirements: ["REQ-034", "REQ-040", "REQ-042"], tasks: ["T009"], full_trace: "REQ-034,REQ-040,REQ-042 → 3.4 → T009" }
+  - { plan_item: "4.1", source_requirements: ["REQ-010", "REQ-011", "REQ-012", "REQ-013", "REQ-018", "REQ-019", "REQ-020", "REQ-022", "REQ-038"], tasks: ["T010"], full_trace: "REQ-010,REQ-011,REQ-012,REQ-013,REQ-018,REQ-019,REQ-020,REQ-022,REQ-038 → 4.1 → T010" }
+  - { plan_item: "4.2", source_requirements: ["REQ-010", "REQ-011", "REQ-012", "REQ-039"], tasks: ["T011"], full_trace: "REQ-010,REQ-011,REQ-012,REQ-039 → 4.2 → T011" }
+  - { plan_item: "4.3", source_requirements: ["REQ-013", "REQ-014", "REQ-039"], tasks: ["T012"], full_trace: "REQ-013,REQ-014,REQ-039 → 4.3 → T012" }
+  - { plan_item: "5.1", source_requirements: ["REQ-014", "REQ-015", "REQ-017", "REQ-022", "REQ-040"], tasks: ["T013"], full_trace: "REQ-014,REQ-015,REQ-017,REQ-022,REQ-040 → 5.1 → T013" }
+  - { plan_item: "5.2", source_requirements: ["REQ-016", "REQ-017", "REQ-024", "REQ-025", "REQ-040"], tasks: ["T014"], full_trace: "REQ-016,REQ-017,REQ-024,REQ-025,REQ-040 → 5.2 → T014" }
+  - { plan_item: "6.1", source_requirements: ["REQ-018", "REQ-019", "REQ-020", "REQ-038"], tasks: ["T015"], full_trace: "REQ-018,REQ-019,REQ-020,REQ-038 → 6.1 → T015" }
+  - { plan_item: "6.2", source_requirements: ["REQ-021", "REQ-022"], tasks: ["T016"], full_trace: "REQ-021,REQ-022 → 6.2 → T016" }
+  - { plan_item: "6.3", source_requirements: ["REQ-023", "REQ-024", "REQ-025", "REQ-026", "REQ-027", "REQ-039", "REQ-040"], tasks: ["T017"], full_trace: "REQ-023,REQ-024,REQ-025,REQ-026,REQ-027,REQ-039,REQ-040 → 6.3 → T017" }
+  - { plan_item: "6.4", source_requirements: ["REQ-018", "REQ-019", "REQ-020", "REQ-023", "REQ-024", "REQ-025", "REQ-026", "REQ-027", "REQ-035", "REQ-039"], tasks: ["T018"], full_trace: "REQ-018,REQ-019,REQ-020,REQ-023,REQ-024,REQ-025,REQ-026,REQ-027,REQ-035,REQ-039 → 6.4 → T018" }
+  - { plan_item: "7.1", source_requirements: ["REQ-028", "REQ-039", "REQ-040"], tasks: ["T019"], full_trace: "REQ-028,REQ-039,REQ-040 → 7.1 → T019" }
+  - { plan_item: "7.2", source_requirements: ["REQ-029", "REQ-035", "REQ-039"], tasks: ["T020"], full_trace: "REQ-029,REQ-035,REQ-039 → 7.2 → T020" }
+  - { plan_item: "8.1", source_requirements: ["REQ-035", "REQ-041", "REQ-043"], tasks: ["T021"], full_trace: "REQ-035,REQ-041,REQ-043 → 8.1 → T021" }
+  - { plan_item: "8.2", source_requirements: ["REQ-036"], tasks: ["T022"], full_trace: "REQ-036 → 8.2 → T022" }
+  - { plan_item: "9.1", source_requirements: ["REQ-037", "REQ-038", "REQ-042", "REQ-043"], tasks: ["T023"], full_trace: "REQ-037,REQ-038,REQ-042,REQ-043 → 9.1 → T023" }
+  - { plan_item: "10.1", source_requirements: ["REQ-034", "REQ-039", "REQ-040", "REQ-041", "REQ-042", "REQ-043"], tasks: ["T024"], full_trace: "REQ-034,REQ-039,REQ-040,REQ-041,REQ-042,REQ-043 → 10.1 → T024" }
+
+validation:
+  passed: true
+  errors: []
+  warnings:
+    - "Draft for Owner Review; implementation must wait for specification/plan approval."
+    - "D14 command-level permission codes and grants remain pending."
+    - "Legacy/Production action scope remains unspecified."

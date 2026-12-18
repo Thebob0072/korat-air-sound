@@ -79,8 +79,8 @@ describe('OrdersPage', () => {
     await waitFor(() => {
       expect(screen.getByText('ORD-20260716-001')).toBeInTheDocument();
     });
-    expect(screen.getByText('กข 1234 นครราชสีมา')).toBeInTheDocument();
-    expect(screen.getByText('สมชาย ใจดี')).toBeInTheDocument();
+    expect(screen.getAllByText('กข 1234 นครราชสีมา')).toHaveLength(2);
+    expect(screen.getAllByText('สมชาย ใจดี')).toHaveLength(2);
   });
 
   it('shows empty-state row when no orders returned', async () => {
@@ -88,7 +88,7 @@ describe('OrdersPage', () => {
     renderPage();
 
     await waitFor(() => {
-      expect(screen.getByText('ไม่มีออเดอร์ในหมวดนี้')).toBeInTheDocument();
+      expect(screen.getAllByText('ไม่มีออเดอร์ในหมวดนี้')).toHaveLength(2);
     });
   });
 
@@ -97,8 +97,8 @@ describe('OrdersPage', () => {
     renderPage();
 
     await waitFor(() => {
-      expect(screen.getByText(/โหลดข้อมูลไม่สำเร็จ/)).toBeInTheDocument();
-    });
+      expect(screen.getByText(/เชื่อมต่อ backend ไม่ได้/)).toBeInTheDocument();
+    }, { timeout: 3000 });
   });
 
   it('calls getOrders with status filter on filter-tab click', async () => {
